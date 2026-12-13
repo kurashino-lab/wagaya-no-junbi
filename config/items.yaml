@@ -1,0 +1,92 @@
+# 対象品目(最初の6つ)
+#
+# 項目の意味
+#   slug           : URL に使う名前(/items/<slug>/)
+#   name           : 画面に出す品目名
+#   keyword        : 楽天市場商品検索APIの keyword
+#   genre_id       : 楽天のジャンルID。ジャンル検索APIで確かめてから入れる(未確認は null)
+#   ng_keywords    : 検索から外す語(API の NGKeyword に渡す。週1回のランキング確認で足す)
+#   unit           : 比べる単位(kg / L / ml / g / m / roll / set)
+#   unit_label     : 画面の表示(「1kgあたり」など)
+#   alt_unit       : 主の単位が取れない商品を別表にするときの単位(トイレットペーパーだけ)
+#   accept_units   : 商品名から読み取ってよい量の単位(換算して unit にそろえる)
+#   sanity         : 1商品あたりの総量の下限・上限(unit 換算)。外れたら logs/unparsed.csv へ
+#   min_review_count: これ未満のレビュー件数の商品はランキングに入れない
+#
+# 共通ルール(コードで守る)
+#   - 送料込みの商品だけ(API の postageFlag=1 で絞る想定。パラメータ名は公式ドキュメントで確認)
+#   - 実質価格 = 価格 − 価格 × ポイント倍率 / 100
+#   - 量が読めない・不自然な商品は推測しないで unparsed.csv に記録
+#   - 上位10件を出す
+
+defaults:
+  min_review_count: 10
+  top_n: 10
+  hits_per_page: 30
+  max_pages: 3
+
+items:
+  - slug: rice
+    name: お米(5kg前後)
+    keyword: 米 5kg
+    genre_id: null        # 要確認(ジャンル検索APIで「米」系のID)
+    ng_keywords: [無洗米ケース, 米びつ, 計量カップ, ふるさと納税, 定期便, 玄米茶, 米粉, 米麹]
+    unit: kg
+    unit_label: 1kgあたり
+    accept_units: [kg, g]
+    sanity: {min: 4, max: 30}       # 5kg前後〜5kg×複数袋まで
+
+  - slug: water-2l
+    name: ミネラルウォーター 2L
+    keyword: ミネラルウォーター 2L
+    genre_id: null        # 要確認(水・ソフトドリンク > 水・ミネラルウォーター)
+    ng_keywords: [ウォーターサーバー, 炭酸水, 定期便, ふるさと納税, 500ml]
+    unit: L
+    unit_label: 1Lあたり
+    accept_units: [L, ml]
+    sanity: {min: 6, max: 60}       # 2L×3本〜2L×30本程度
+
+  - slug: laundry-detergent
+    name: 洗濯洗剤(詰め替え)
+    keyword: 洗濯洗剤 詰め替え
+    genre_id: null        # 要確認(日用品雑貨 > 洗濯洗剤)
+    ng_keywords: [柔軟剤, 漂白剤, ボトル本体のみ, ふるさと納税, 定期便, おしゃれ着]
+    unit: ml              # 液体が中心。g 表記(粉・ジェル)は 1g=1ml とせず別に扱う → 下の note
+    unit_label: 1mlあたり(粉末・gは1gあたりで別表)
+    alt_unit: g
+    accept_units: [L, ml, kg, g]
+    sanity: {min: 300, max: 20000}
+    note: 液体(ml)と粉末・ジェル(g)は混ぜない。表を分ける
+
+  - slug: toilet-paper
+    name: トイレットペーパー
+    keyword: トイレットペーパー
+    genre_id: null        # 要確認(日用品雑貨 > トイレットペーパー)
+    ng_keywords: [ホルダー, カバー, ケース, 流せる, ウェットティッシュ, ふるさと納税, 定期便]
+    unit: m
+    unit_label: 1mあたり
+    alt_unit: roll        # 長さが読めないものは 1ロールあたりの別表
+    accept_units: [m, roll]
+    sanity: {min: 100, max: 10000}  # 総メートル数
+    note: 「12ロール×8パック」→96ロール、「1ロール50m」→総長さ。シングル/ダブルは表に出す
+
+  - slug: tissue
+    name: ティッシュペーパー
+    keyword: ティッシュペーパー
+    genre_id: null        # 要確認(日用品雑貨 > ティッシュペーパー)
+    ng_keywords: [ケース, カバー, ウェット, ポケットティッシュ, ローション, ふるさと納税, 定期便]
+    unit: set             # 「組」(2枚で1組)
+    unit_label: 1組あたり
+    accept_units: [組, 枚]  # 「枚」だけの表記は 2枚=1組 で換算(表記の根拠を表に出す)
+    sanity: {min: 500, max: 20000}
+    note: 「150組×5箱×12パック」→9000組
+
+  - slug: dish-detergent
+    name: 食器用洗剤(詰め替え)
+    keyword: 食器用洗剤 詰め替え
+    genre_id: null        # 要確認(日用品雑貨 > 台所用洗剤)
+    ng_keywords: [食洗機, 食器洗い機, スポンジ, ボトル本体のみ, ふるさと納税, 定期便]
+    unit: ml
+    unit_label: 1mlあたり
+    accept_units: [L, ml]
+    sanity: {min: 300, max: 20000}
