@@ -1,0 +1,40 @@
+# 読みもの:小学校の進級の準備チェックリスト(入学準備と同じ短い形)
+# 守ること・書き方は nyugaku.yaml と同じ。1品目1行:when・school・price。どれも短く、文にしない
+# 春休みに見直す物の when は「見る所」、使い始める物の when は「学年の目安」
+# 学年は言い切らない(学校で違う)。案内で見た数が少ない物は school に「学校による」と書く。学校での注文は見出しの下の文だけに書く
+# 値段の出典は運営メモの「進級準備_リンク作業表」
+slug: shinkyu
+layout: short
+description: 小学校の進級準備チェックリスト。春休みに見直す物と、学年が上がると使い始める物を、学年の目安と値段の目安つきで1品目1行にまとめています。
+title: 小学校の進級準備チェックリスト
+nav_name: 進級準備
+done_word: 確かめた物に印
+updated: "2026-12-26"
+basis: 学年の目安は、小学校学習指導要領(平成29年告示)と、公立小学校8校が公開している持ち物の案内をもとにしています。もとにした学校の数は、品目で違います。
+price_note: 値段は、2026年12月に通販サイトの表示や子育て情報サイトなどの記事を見て書いた目安です。「例」は1つの商品の値段です。品物や店で変わります。決まりや学年は学校で違うため、学校の案内を優先してください。
+groups:
+  - name: 春休みに見直す物(どの学年も)
+    entries:
+      - {name: 上ばき, link: search, when: 足に合うか, school: 色が変わる学校も, price: "約2,000円", rakuten_url: null}
+      - {name: 体操服・紅白帽, link: none, when: きつくないか, school: 指定が多い, price: "合わせて約5,500円", rakuten_url: null}
+      - {name: 鉛筆・赤鉛筆・消しゴム, link: search, link_word: 鉛筆, when: 残りの数, school: 濃さの指定も, price: "例 鉛筆12本で約600円", rakuten_url: null}
+      - {name: ノート, link: search, link_word: 学習帳, when: 残りのページ, school: マス・行の指定も, price: "1冊 約200〜230円", rakuten_url: null}
+      - {name: 筆箱・下敷き, link: none, when: こわれていないか, school: 形の決まりも, price: 使えればそのまま, rakuten_url: null}
+      - {name: のり・クレヨンなど, link: none, when: 残りの量, school: 次も使うか確認, price: 足りない分だけ, rakuten_url: null}
+      - {name: お名前シール, link: search, when: 新しい組の分, school: 書き方を確認, price: "約1,000〜2,800円", rakuten_url: null}
+  - name: 3年生の前後で使い始める物
+    note: 学校でまとめて注文したり、借りたりすることがあります。案内を見てから買います。
+    entries:
+      - {name: 三角定規, link: search, when: 2〜3年生ごろ, price: "約300円", rakuten_url: null}
+      - {name: コンパス, link: search, when: 3年生ごろ, price: "約300〜450円", rakuten_url: null}
+      - {name: 習字セット, link: search, when: 3年生ごろ, price: "約4,400〜8,500円", rakuten_url: null}
+      - {name: 絵の具セット, link: search, when: 3年生ごろ, school: 学校による, price: "約2,500〜5,100円", rakuten_url: null}
+      - {name: リコーダー, link: search, when: 3年生ごろ, school: 種類も学校による, price: "約1,200〜2,100円", rakuten_url: null}
+      - {name: 国語辞典, link: search, when: 3年生ごろ, school: 学校による, price: "例 約2,400円", rakuten_url: null}
+  - name: 4年生から先で使い始める物
+    note: こちらも、学校の案内を見てから買います。
+    entries:
+      - {name: 分度器, link: search, when: 4年生ごろ, price: "約130〜480円", rakuten_url: null}
+      - {name: 漢字辞典, link: search, when: 4年生ごろ, school: 学校による, price: "例 約2,500円", rakuten_url: null}
+      - {name: 裁縫セット, link: search, when: 5年生ごろ, price: "約3,400〜4,400円", rakuten_url: null}
+      - {name: 彫刻刀, link: search, when: 学年は学校で違う, price: "約2,500〜2,800円", rakuten_url: null}

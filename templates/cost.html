@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ root }}static/tool.css">
+{% endblock %}
+{% block main %}
+<article class="guide short tool" data-cost>
+  <h1>{{ c.title }}</h1>
+  <p class="lead">買う物に印が付いています。<b>買った物や、いらない物は印を外してください。</b>金額が分かったら、右の欄に入れます。</p>
+  <div class="tool-total" aria-live="polite">
+    <p><span>これから買う分</span> <b id="cost-sum">{{ total }}</b></p>
+    <p id="cost-unknown">{% if unknown %}金額が未定:{{ unknown | join("、") }}(合計に入っていません){% endif %}</p>
+    <p id="tool-error" class="tool-error"></p>
+  </div>
+  <p class="guide-note">合計は、目安の値段での計算です。「例」は、1つの商品だけの値段です。</p>
+  <noscript><p class="guide-note">合計を出すには、ブラウザの JavaScript を使える設定にしてください。</p></noscript>
+  {% for grp in groups %}
+  <section class="guide-group">
+    <h2>{{ grp.name }}</h2>
+    <ul class="checklist">
+    {% for e in grp.entries %}
+      {% set id = "p" ~ grp.no ~ "-" ~ loop.index %}
+      <li data-row data-name="{{ e.name }}"{% if e.range %} data-lo="{{ e.range[0] }}" data-hi="{{ e.range[1] }}"{% endif %}>
+        <div class="row-top">
+          <label><input type="checkbox" id="{{ id }}"{% if e.checked %} checked{% endif %}> <span class="entry-name">{{ e.name }}</span></label>
+          <span class="tool-in"><input type="text" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="{{ e.name }}の金額" aria-describedby="{{ id }}-err" placeholder="金額"> 円</span>
+        </div>
+        <div class="cost-sub">
+          <p class="facts"><label for="{{ id }}"><span>{{ e.price_text }}</span></label></p>
+          {% if e.rakuten_url %}<a class="entry-link" href="{{ e.rakuten_url }}" rel="sponsored noopener"><span class="visually-hidden">{{ e.link_word or e.name }}を</span>楽天市場で探す</a>
+          {% elif preview and e.link == "search" %}<span class="link-slot">楽天市場で探す</span>{% endif %}
+        </div>
+        <p class="tool-error" id="{{ id }}-err"></p>
+      </li>
+    {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+  <p class="tool-buttons"><button type="button" id="cost-print">印刷する</button> <button type="button" id="cost-reset">最初に戻す</button></p>
+  <section class="tool-about">
+    <div class="tool-how">
+    <h2>計算のしかた</h2>
+    <ul>
+      <li>印を付けた物の金額を足します。買った物は、印を外してください。</li>
+      <li>目安に幅がある物は、低いほうと高いほうを別々に足します。</li>
+      <li>右の欄に金額を入れると、目安の代わりにその金額で計算します。もらった物は0を入れます。</li>
+      <li>給食費や学童など、毎月かかるお金は入っていません。</li>
+      <li>入れた数字は、保存も送信もしません。ページを閉じると消えます。</li>
+    </ul>
+    </div>
+    <h2>値段の目安の出どころ</h2>
+    <ul>
+    {% for s in c.sources %}
+      {% set text = s.text | e | replace("約6.2万円", '<span class="nobr">約6.2万円</span>' | safe) %}
+      <li>{{ s["items"] | join("、") }}:{% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ text }}</a>{% else %}{{ text }}{% endif %}</li>
+    {% endfor %}
+    </ul>
+    <p class="guide-note">2026年12月に見て書いた目安です。品物や店、学校の決まりで変わります。学校の案内を優先してください。</p>
+    <p class="guide-note">{% if has_links or preview %}「楽天市場で探す」などのリンクは広告です。{% endif %}更新日:{{ c.updated }}</p>
+  </section>
+</article>
+{% endblock %}
+{% block script %}<script src="{{ root }}static/tool.js" defer></script><script src="{{ root }}static/cost.js" defer></script>{% endblock %}

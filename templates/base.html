@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page_title %}{{ page_title }} | {% endif %}{{ site.name }}</title>
+<meta name="description" content="{{ (g.description if g is defined and g.description) or page_description or site.description }}">
+{% if sample or preview %}<meta name="robots" content="noindex">{% endif %}
+<link rel="stylesheet" href="{{ root }}static/style.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+<div class="pr-bar" role="note"><span class="pr-badge">PR</span>{{ site.pr_text }}</div>
+{% if preview %}
+<div class="sample-bar" role="note">確認用。点線の枠は、あとで楽天のリンクになります。</div>
+{% endif %}
+{% if sample %}
+<div class="sample-bar" role="note">見本ページです。表の商品・価格はすべて架空のデータで、実在の商品ではありません。</div>
+{% endif %}
+<header class="site-header">
+  <a class="site-name" href="{{ root }}">{{ site.name }}</a>
+{% if nav %}
+  <nav class="site-nav" aria-label="品目">
+    {% for n in nav %}<a href="{{ root }}items/{{ n.slug }}/"{% if current == n.slug %} aria-current="page"{% endif %}>{{ n.name }}</a>{% endfor %}
+  </nav>
+{% endif %}
+</header>
+<main>
+{% block main %}{% endblock %}
+</main>
+<footer class="site-footer">
+  {% if guides %}<p class="guides">{% if guides_only %}ページ一覧{% else %}読みもの{% endif %}:{% for x in guides %}{% if not loop.first %}<span class="sep">/</span>{% endif %}<a href="{{ root }}guides/{{ x.slug }}/">{{ x.name }}</a>{% endfor %}{% if guides_only %}<span class="sep">/</span><a href="{{ root }}calc/">1つあたり計算</a>{% for x in tools %}<span class="sep">/</span><a href="{{ root }}{{ x.slug }}/">{{ x.name }}</a>{% endfor %}{% endif %}</p>{% endif %}
+  <p><a href="{{ root }}about/">このサイトについて({% if guides_only %}運営者・一覧の作り方・免責事項・PR表記{% else %}運営者・計算方法・免責事項・PR表記{% endif %})</a></p>
+{% if not guides_only %}
+  {# 読みもの(g あり)には値段がないので、何の日時かが分かる書き方にする #}
+  <p class="fetched">{% if g is defined %}比較ページの価格の取得日時{% else %}データ取得日時{% endif %}:{{ fetched_at }}(日本時間)。{{ site.price_note }}。</p>
+  {# クレジットの形式(文言・画像・リンク先)は RAKUTEN Developers の規約で確認してから確定する(仕様メモ 未確認5) #}
+  <p class="credit"><a href="https://webservice.rakuten.co.jp/" rel="noopener">Supported by Rakuten Developers</a></p>
+{% endif %}
+  <p>&copy; {{ site.name }}</p>
+</footer>
+{% block script %}{% endblock %}
+{% if site.analytics_token and not sample and not preview %}
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ site.analytics_token }}"}'></script>
+{% elif preview %}
+<!-- 分析タグの場所(確認用の表示):Cloudflare Pages の画面で Web Analytics を有効にすると、ここに自動で入る -->
+{% endif %}
+</body>
+</html>

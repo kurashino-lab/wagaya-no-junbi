@@ -1,0 +1,32 @@
+{# 1位の単価の推移。t.trend は trend.py の計算結果(記録が2日分に満たないときは None) #}
+<div class="trend">
+  <h3>1位の単価の推移({{ t.label }})</h3>
+  {% if t.trend %}
+  {% set c = t.trend %}
+  <svg viewBox="0 0 {{ c.w }} {{ c.h }}" role="img" aria-label="{{ t.label }}の1位の単価の推移。{{ c.start }}は{{ c.dots[0].value | uprice }}円、{{ c.end }}は{{ c.last.value | uprice }}円">
+    <text class="tick" x="{{ c.left - 6 }}" y="11" text-anchor="end">(円)</text>
+    {% for k in c.yticks %}
+    <line class="grid" x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ k.y }}" y2="{{ k.y }}"/>
+    <text class="tick" x="{{ c.left - 6 }}" y="{{ k.y + 4 }}" text-anchor="end">{{ k.text }}</text>
+    {% endfor %}
+    <polyline class="line" points="{{ c.line }}"/>
+    {% for p in c.dots %}
+    <g><title>{{ p.date }}:{{ p.value | uprice }}円</title><circle class="hit" cx="{{ p.x }}" cy="{{ p.y }}" r="9"/>{% if loop.last or c.days <= 14 %}<circle class="dot" cx="{{ p.x }}" cy="{{ p.y }}" r="4"/>{% endif %}</g>
+    {% endfor %}
+    <text class="tick" x="{{ c.left }}" y="{{ c.h - 8 }}">{{ c.start }}</text>
+    <text class="tick" x="{{ c.right }}" y="{{ c.h - 8 }}" text-anchor="end">{{ c.end }}</text>
+  </svg>
+  <p class="note">その日に表の1位だった商品の{{ t.label }}の実質価格です(直近90日まで)。日によって1位の商品は変わります。縦軸は0から始めていません。記録がない日は、前後の日を線でつないでいます。</p>
+  <details>
+    <summary>日ごとの数字を見る({{ c.days }}日分)</summary>
+    <table class="excluded-summary">
+      <thead><tr><th scope="col">日付</th><th scope="col">{{ t.label }}</th></tr></thead>
+      <tbody>
+      {% for p in c.dots | reverse %}<tr><th scope="row">{{ p.date }}</th><td>{{ p.value | uprice }}円</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </details>
+  {% else %}
+  <p class="note">毎日の記録が2日分たまると、ここにグラフを表示します。</p>
+  {% endif %}
+</div>

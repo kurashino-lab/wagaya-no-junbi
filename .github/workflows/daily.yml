@@ -1,0 +1,93 @@
+# 毎日の自動更新(下書き)
+#
+# いまは「手で動かす(workflow_dispatch)」だけ。毎日の自動実行(schedule)はコメントにしてある。
+# 有効にするのは、キーの登録・手元での確認・初回公開のOKがそろってから(README「キーが届いたら」)。
+#
+# 流れ:Secrets から環境変数 → 取得・単価計算・HTML生成(dist/)→ 履歴(data/history/)をコミット → GitHub Pages に出す
+# キー(Secrets)が無いときは、失敗にせず「何もしない」で終わる。取得に失敗したら Pages は前日のまま。
+
+name: daily
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "0 21 * * *"   # 毎日 6:00 JST(= 21:00 UTC)。セール中に1日3回にするときはここに足す
+
+permissions:
+  contents: write    # data/history/ のコミット
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RAKUTEN_APP_ID: ${{ secrets.RAKUTEN_APP_ID }}
+      RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
+      RAKUTEN_AFFILIATE_ID: ${{ secrets.RAKUTEN_AFFILIATE_ID }}
+      SITE_URL: ${{ secrets.SITE_URL }}
+      TZ: Asia/Tokyo
+    outputs:
+      ready: ${{ steps.keys.outputs.ready }}
+    steps:
+      - name: キーがあるか確かめる(値は出さない)
+        id: keys
+        run: |
+          if [ -z "$RAKUTEN_APP_ID" ] || [ -z "$RAKUTEN_ACCESS_KEY" ] || [ -z "$SITE_URL" ]; then
+            echo "::notice::Secrets が未設定のため、今日は何もしません"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.keys.outputs.ready == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.keys.outputs.ready == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 依存を入れる
+        if: steps.keys.outputs.ready == 'true'
+        run: pip install -r requirements.txt
+
+      - name: テスト
+        if: steps.keys.outputs.ready == 'true'
+        run: python -m unittest discover -s tests
+
+      - name: 取得してページを作る
+        if: steps.keys.outputs.ready == 'true'
+        working-directory: src
+        run: python -m tanka.build
+
+      - name: 履歴をコミット
+        if: steps.keys.outputs.ready == 'true'
+        run: |
+          git config user.name "kurashino-lab"
+          git config user.email "364712841+kurashino-lab@users.noreply.github.com"
+          git add data/history/
+          git diff --cached --quiet || git commit -m "価格の履歴を更新 $(date +%F)"
+          git push
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.keys.outputs.ready == 'true'
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

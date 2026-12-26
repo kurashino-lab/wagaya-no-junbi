@@ -1,0 +1,144 @@
+/* わが家のじゅんび — スマホを最優先。表は横スクロール */
+:root { --fg:#222; --muted:#666; --line:#ddd; --accent:#0a6b4f; --bg:#fafaf7; --pr:#fff4d6; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  color:var(--fg); background:var(--bg); line-height:1.7; font-size:16px; }
+a { color:var(--accent); }
+.pr-bar { background:var(--pr); font-size:13px; padding:6px 12px; border-bottom:1px solid #eedca8; }
+.pr-badge { display:inline-block; border:1px solid #a07a00; color:#7a5c00; font-weight:700; font-size:11px;
+  padding:0 5px; margin-right:8px; border-radius:3px; }
+.sample-bar { background:#ffe3e3; color:#8a1c1c; font-size:13px; padding:6px 12px; font-weight:600; }
+.site-header { padding:2px 12px; border-bottom:1px solid var(--line); background:#fff; }
+.site-name { display:inline-block; padding:10px 0; font-weight:700; font-size:18px; text-decoration:none; color:var(--fg); }
+/* 品目ナビ:6品目がスマホ幅でも全部見えるよう折り返す。いまのページは塗りで示す */
+.site-nav { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; font-size:14px; }
+.site-nav a { display:inline-block; padding:4px 10px; border:1px solid var(--line); border-radius:999px;
+  background:#fff; text-decoration:none; white-space:nowrap; line-height:1.5; }
+.site-nav a:hover { border-color:var(--accent); }
+.site-nav a[aria-current="page"] { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+main { max-width:960px; margin:0 auto; padding:12px; }
+h1 { font-size:22px; line-height:1.4; } h2 { font-size:18px; margin-top:28px; }
+.lead, .note { color:var(--muted); font-size:14px; }
+.cards { display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); }
+.card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+.card h2 { margin:0 0 6px; font-size:16px; }
+.card-top { margin:0; display:flex; justify-content:space-between; align-items:baseline; }
+.card-top .label { font-size:13px; color:var(--muted); }
+.card-top .price { font-size:24px; font-weight:700; color:var(--accent); }
+.card-name { margin:4px 0; font-size:14px; }
+.card-sub { margin:0; font-size:12px; color:var(--muted); }
+.card-basis { margin:2px 0 0; font-size:12px; color:var(--muted); }
+.card-guide { font-size:13px; color:var(--muted); }
+.more { margin:8px 0 0; font-size:14px; }
+.table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:6px; background:#fff; }
+table.rank { border-collapse:collapse; min-width:820px; width:100%; font-size:14px; }
+table.rank caption { text-align:left; padding:8px 10px; font-weight:600; }
+table.rank caption small { font-weight:400; color:var(--muted); }
+table.rank th, table.rank td { border-top:1px solid var(--line); padding:8px 10px; vertical-align:top; }
+table.rank th { background:#f3f3ee; font-size:12px; white-space:nowrap; text-align:left; }
+table.rank td.num { text-align:right; white-space:nowrap; }
+table.rank td.strong { font-weight:700; color:var(--accent); }
+table.rank td.name { min-width:200px; }
+table.rank td.basis { font-size:12px; color:var(--muted); min-width:160px; }
+table.rank small { color:var(--muted); }
+.method { font-size:14px; }
+.tips { font-size:14px; }
+.tips ul { margin:6px 0; padding-left:1.3em; }
+.site-footer { border-top:1px solid var(--line); margin-top:32px; padding:16px 12px 32px; font-size:13px; color:var(--muted); text-align:center; }
+.site-footer p { margin:4px 0; }
+.table-note { font-size:13px; color:var(--muted); margin:4px 0 6px; }
+.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+table.rank td.rank-no { text-align:center; }
+.operator dt { font-weight:600; margin-top:8px; }
+.operator dd { margin:2px 0 0; }
+.method h3 { font-size:15px; margin:16px 0 6px; }
+
+/* 表の見かた(列見出しの注記) */
+.legend { display:grid; grid-template-columns:auto 1fr; gap:4px 10px; margin:8px 0 12px; padding:8px 10px;
+  font-size:13px; color:var(--muted); background:#f7f7f2; border-radius:6px; }
+.legend dt { font-weight:600; color:inherit; white-space:nowrap; }
+.legend dd { margin:0; }
+.excluded-summary { border-collapse:collapse; font-size:13px; margin:6px 0 4px; }
+.excluded-summary caption { text-align:left; font-weight:600; padding-bottom:4px; }
+.excluded-summary th, .excluded-summary td { border:1px solid #ddd; padding:3px 10px; text-align:left; font-weight:normal; }
+.excluded-summary thead th { background:#f5f5f5; font-weight:600; }
+.excluded-summary td { text-align:right; white-space:nowrap; }
+
+/* 読みもの(入学準備チェックリストなど) */
+.guide .guide-meta, .guide .guide-note { font-size:13px; color:var(--muted); }
+.checklist { list-style:none; padding:0; margin:8px 0 16px; }
+.checklist li { border-top:1px solid var(--line); padding:10px 2px; }
+.checklist label { font-weight:700; display:flex; align-items:center; gap:6px; }
+.checklist input { width:18px; height:18px; flex:none; }
+.checklist p { margin:4px 0 0 24px; font-size:14px; }
+.checklist b { display:block; font-size:13px; }  /* 緑はリンクだけに使う */
+.checklist .entry-when { font-size:13px; font-weight:600; margin-top:0; }
+.guide-kind { margin:8px 0 0; font-size:13px; font-weight:700; color:var(--accent); }
+.guide-kind + h1 { margin-top:0; }
+.guide-use { font-size:14px; font-weight:600; }
+/* ことばの途中で折らない(対応していないブラウザでは通常の折り返しになる) */
+.guide, .site-footer { line-break:strict; word-break:auto-phrase; text-wrap:pretty; }
+.site-footer .guides a { margin:0 6px; }
+
+.toc { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; font-size:14px; }
+.toc a { display:inline-block; padding:7px 12px; border:1px solid var(--line); border-radius:999px; background:#fff; text-decoration:none; }
+.progress { min-height:42px; display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:8px 0; font-size:14px; }
+.progress button { font:inherit; font-size:13px; padding:9px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--fg); }
+.progress[hidden] { display:none; }
+.checklist .entry-link a { display:inline-block; padding:6px 0; }
+.checklist .link-slot { border:1px dashed #b06a00; color:#7a4a00; background:#fffaf0; padding:4px 8px; font-size:13px; }
+.calc-form { display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); }
+.calc-form fieldset { min-width:0; margin:0; border:1px solid var(--line); border-radius:8px; background:#fff; padding:8px 14px 12px; }
+.calc-form legend { font-weight:700; padding:0 4px; }
+.calc-form label { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:6px 0; font-size:14px; }
+.calc-form input { width:7em; min-height:42px; font-size:16px; padding:6px 8px; text-align:right; border:1px solid #bbb; border-radius:6px; }  /* 16px未満はiPhoneで拡大される */
+.calc-one { margin:8px 0 0; font-size:14px; display:flex; justify-content:space-between; }
+.calc-one output { font-weight:700; }
+.calc-result { font-weight:600; font-size:15px; }
+
+/* 短い形(入学準備・1つあたり計算):1品目1行 */
+.short h1 { margin:4px 0; }
+.short h2 { margin:14px 0 4px; font-size:15px; color:var(--accent); }
+.short .progress { justify-content:space-between; margin:0; }
+.short .guide-group + .progress { margin-top:12px; }
+.site-footer .guides { line-height:1.4; }
+/* 指で押しやすいように、押せる所の高さを40px以上にする(12/24) */
+.site-footer a { display:inline-block; padding:12px 2px; }
+.operator dd a, .guide > p > a, .page-link { display:inline-block; padding:10px 0; }
+.entry-link, .link-slot { position:relative; }
+.entry-link::after { content:""; position:absolute; inset:-8px 0 -4px; }   /* 見た目は変えずに、押せる所だけ上下に広げる */
+.short .guide-note { margin:4px 0; }
+.short .checklist { margin:0; background:#fff; border:1px solid var(--line); border-radius:8px; padding:0 10px; }
+.short .checklist li { padding:7px 0; }
+.short .checklist li:first-child { border-top:0; }
+.row-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.short .checklist label { flex:1; min-height:32px; }
+.short .checklist input { width:22px; height:22px; margin:0; }   /* 品名と下の説明の左端をそろえる */
+.short .entry-link, .short .checklist .link-slot { flex:none; font-size:12px; padding:5px 8px; border:1px solid var(--accent); border-radius:6px; text-decoration:none; }
+.short .checklist .link-slot { border:1px dashed #b06a00; }
+.short .checklist .facts label { display:block; padding-left:28px; min-height:0; font-weight:400; }
+.short .checklist .facts { margin:0; font-size:13px; color:#444; }
+.short .checklist .facts.plain { margin-left:0; }
+.entry-name.plain { font-weight:600; min-height:32px; display:flex; align-items:center; }
+.facts span { display:inline-block; }
+.short .checklist .facts.grid { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; }
+.facts.grid span:first-child { grid-column:1 / -1; }
+.facts:not(.grid) span:not(:last-child)::after { content:"|"; color:#aaa; margin:0 6px; }
+
+/* トップの3つの入口 */
+.top-title { text-align:center; margin:18px 0 14px; }
+.doors { display:grid; gap:14px; max-width:480px; margin:0 auto; }
+.doors a { display:block; padding:20px 18px; background:#fff; border:2px solid var(--accent); border-radius:12px; text-decoration:none; text-align:center; }
+.doors b { display:block; font-size:22px; line-height:1.4; }
+.doors span { font-size:14px; color:var(--muted); }
+
+/* 1位の単価の推移(折れ線) */
+.trend h3 { font-size:15px; margin:18px 0 4px; }
+.trend svg { display:block; width:100%; max-width:560px; height:auto; background:#fff; border:1px solid var(--line); border-radius:6px; }
+.trend .grid { stroke:#e6e6e0; stroke-width:1; }
+.trend .tick { fill:var(--muted); font-size:11px; }
+.trend .line { fill:none; stroke:var(--accent); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+.trend .dot { fill:var(--accent); stroke:#fff; stroke-width:2; }
+.trend .hit { fill:transparent; }
+.trend summary { cursor:pointer; font-size:13px; color:var(--accent); }
+.nobr { white-space:nowrap; }

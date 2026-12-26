@@ -1,0 +1,65 @@
+// 入学準備の費用シミュレーター。計算はこの端末の中だけ。保存も送信もしない
+(function () {
+  "use strict";
+  var node = typeof module !== "undefined" && module.exports;
+  var N = node ? require("./tool.js") : window.ToolNum, parse = N.parse;
+
+  // rows: {name, on, lo, hi, text}。lo・hi は目安(ないときは null)
+  function sum(rows) {
+    var r = { lo: 0, hi: 0, about: false, count: 0, unknown: [], bad: [] };
+    rows.forEach(function (x) {
+      if (!x.on) return;
+      var v = parse(x.text);
+      if (v !== null && isNaN(v)) { r.bad.push(x.name); return; }
+      if (v === null && x.lo === null) { r.unknown.push(x.name); return; }
+      if (v === null) r.about = true;
+      r.lo += v === null ? x.lo : v;
+      r.hi += v === null ? x.hi : v;
+      r.count++;
+    });
+    return r;
+  }
+  function yen(r) { return N.yen(r.lo, r.hi, r.about); }
+  if (node) { module.exports = { parse: parse, sum: sum, yen: yen }; return; }
+
+  var root = document.querySelector("[data-cost]");
+  if (!root) return;
+  var rows = Array.prototype.map.call(root.querySelectorAll("[data-row]"), function (li) {
+    var num = function (k) { return li.dataset[k] === undefined ? null : Number(li.dataset[k]); };
+    return { li: li, name: li.dataset.name, lo: num("lo"), hi: num("hi"),
+             box: li.querySelector('input[type="checkbox"]'), input: li.querySelector('input[type="text"]'), err: li.querySelector(".tool-error"), auto: false };
+  });
+  function refresh() {
+    var r = sum(rows.map(function (x) {
+      return { name: x.name, on: x.box.checked, lo: x.lo, hi: x.hi, text: x.input.value };
+    }));
+    rows.forEach(function (x) {
+      x.li.classList.toggle("off", !x.box.checked);
+      var ng = r.bad.indexOf(x.name) >= 0;
+      x.input.setAttribute("aria-invalid", ng ? "true" : "false");
+      x.err.textContent = ng ? N.NG : "";
+    });
+    document.getElementById("cost-sum").textContent = yen(r);
+    document.getElementById("cost-unknown").textContent =
+      r.unknown.length ? "金額が未定:" + r.unknown.join("、") + "(合計に入っていません)" : "";
+    document.getElementById("tool-error").textContent =
+      r.bad.length ? "読み取れない金額が" + r.bad.length + "つあります(合計に入っていません)" : "";
+    // 上に残る合計の高さに合わせて、選んだ欄が下に隠れないようにする
+    root.style.setProperty("--tool-top", root.querySelector(".tool-total").offsetHeight + 12 + "px");
+  }
+  rows.forEach(function (x) {
+    x.box.addEventListener("change", function () { x.auto = false; refresh(); });
+    x.input.addEventListener("input", function () {
+      var filled = x.input.value.trim() !== "";
+      if (filled && !x.box.checked) { x.box.checked = true; x.auto = true; }        // 金額を入れたら、買う物として数える
+      else if (!filled && x.auto) { x.box.checked = false; x.auto = false; }        // 消したら、付けた印も元に戻す
+      refresh();
+    });
+  });
+  document.getElementById("cost-print").addEventListener("click", function () { window.print(); });
+  document.getElementById("cost-reset").addEventListener("click", function () {
+    rows.forEach(function (x) { x.box.checked = x.box.defaultChecked; x.input.value = ""; x.auto = false; });
+    refresh();
+  });
+  refresh();
+})();

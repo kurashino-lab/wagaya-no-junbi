@@ -1,0 +1,118 @@
+"""入学準備の費用シミュレーター:計算を、手で足した答えと照らす。公開用に混ざらないことも見る。"""
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from tanka.build import build_guides  # noqa: E402
+from tanka.cost import price_range  # noqa: E402
+
+NODE = shutil.which("node")
+
+
+class PriceTest(unittest.TestCase):
+    def test_price_range(self):
+        for text, want in {"平均 約6万円": (60000, 60000), "平均 約6.2万円": (62000, 62000), "約1.5〜2万円": (15000, 20000), "約1,000〜3,000円": (1000, 3000), "合わせて約5,500円": (5500, 5500),
+                           "3つで約3,000円": (3000, 3000), "例 約2,000円": (2000, 2000), "約5〜7万円": (50000, 70000),
+                           "家にある物で": None, "値段も案内で": None}.items():
+            self.assertEqual(price_range(text), want, text)
+        for bad in ("3000円", "約3,000〜1,000円", "約1,000円と約2,000円", "約6.2円"):
+            with self.assertRaises(ValueError):
+                price_range(bad)
+
+
+class CostPageTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.pub, cls.pre = Path(cls.tmp.name) / "pub", Path(cls.tmp.name) / "pre"
+        build_guides(cls.pub)
+        build_guides(cls.pre, preview=True)
+        cls.html = (cls.pre / "cost/index.html").read_text("utf-8")
+        cls.main = cls.html[cls.html.find("<main>"):cls.html.find("</main>")]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_draft_only_in_preview(self):
+        self.assertFalse((self.pub / "cost").exists())
+        for p in self.pub.rglob("*"):
+            self.assertNotRegex(p.name, r"cost|lessons|homework|masu|tool")
+            if p.is_file():
+                self.assertNotRegex(p.read_text("utf-8"), r"シミュレーター|計画メーカー|ます計算|kotsukotsu|cost|lessons|homework|masu", p.name)
+        self.assertIn("noindex", self.html)
+
+    def test_page(self):
+        # 手計算:62,000+1,000〜3,000+2,000+5,500+5,000+3,000+1,000〜2,800+1,800〜4,700+2,000+3,600
+        self.assertIn('id="cost-sum">約86,900〜93,600円<', self.main)
+        self.assertIn("金額が未定:算数セット、お道具箱・クレヨン、連絡帳(合計に入っていません)", self.main)
+        self.assertEqual(self.main.count("data-row"), 16)
+        self.assertEqual(self.main.count(" checked>"), 13)
+        # 楽天リンクを入れる前は「場所」、入れたあとはリンク。どちらでも合わせて9か所
+        self.assertEqual(self.main.count('class="link-slot"') + self.main.count('class="entry-link"'), 9)
+        self.assertNotRegex(self.main, r"最安|お得|おすすめ|必ず|安心|平均的な|足ります|使ってみ|愛用")
+        ids = re.findall(r' id="([^"]+)"', self.html)
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_js_does_not_store_or_send(self):
+        js = (ROOT / "static/cost.js").read_text("utf-8")
+        self.assertNotRegex(js, r"localStorage|sessionStorage|cookie|fetch|XMLHttp|sendBeacon")
+
+    def _run(self, cases):
+        code = ("const c=require(process.argv[1]);const q=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+                "console.log(JSON.stringify(q.map(r=>{const s=c.sum(r);return {...s,text:c.yen(s)}})))")
+        out = subprocess.run([NODE, "-e", code, str(ROOT / "static/cost.js")], input=json.dumps(cases), text=True,
+                             encoding="utf-8", capture_output=True, check=True)
+        return json.loads(out.stdout)
+
+    @unittest.skipUnless(NODE, "Node.js がない")
+    def test_calc(self):
+        base = []
+        for li in re.findall(r"<li data-row.*?</li>", self.main, flags=re.S):
+            lo, hi = re.search(r'data-lo="(\d+)"', li), re.search(r'data-hi="(\d+)"', li)
+            base.append({"name": re.search(r'data-name="([^"]+)"', li)[1], "on": " checked>" in li,
+                         "lo": int(lo[1]) if lo else None, "hi": int(hi[1]) if hi else None, "text": ""})
+
+        def case(only=None, on=(), off=(), **text):
+            rows = [dict(r) for r in base]
+            for r in rows:
+                if only is not None:
+                    r["on"] = r["name"] in only
+                r["on"] = (r["on"] or r["name"] in on) and r["name"] not in off
+                r["text"] = text.get(r["name"], "")
+            return rows
+        checks = [
+            (case(), "約86,900〜93,600円"),
+            (case(only=[]), "0円"),
+            (case(only=["水筒"]), "約1,800〜4,700円"),
+            (case(only=["上ばき"]), "約2,000円"),
+            (case(off=["ランドセル"]), "約24,900〜31,600円"),
+            (case(on=["防犯ブザー"]), "約88,600〜95,300円"),
+            (case(ランドセル="75,000"), "約99,900〜106,600円"),
+            (case(水筒="2500"), "約87,600〜91,400円"),
+            (case(算数セット="2,480"), "約89,380〜96,080円"),
+            (case(傘="0"), "約84,900〜91,600円"),
+            (case(傘="１，５００円"), "約86,400〜93,100円"),
+            (case(only=["ランドセル", "傘"], ランドセル="65000", 傘="1980"), "66,980円"),
+            (case(only=["ランドセル"], ランドセル="9999999"), "9,999,999円"),
+        ]
+        for got, (_, want) in zip(self._run([c for c, _ in checks]), checks):
+            self.assertEqual(got["text"], want)
+            self.assertEqual(got["bad"], [])
+        # 読み取れない金額は、目安にもどさず、合計から外して知らせる
+        for bad in ("-100", "12.5", "abc", "10000000", "円"):
+            got = self._run([case(傘=bad)])[0]
+            self.assertEqual((got["bad"], got["text"]), (["傘"], "約84,900〜91,600円"), bad)
+        self.assertEqual(self._run([case(傘="  ")])[0]["text"], "約86,900〜93,600円")
+        self.assertEqual(self._run([case(on=["そのほか"])])[0]["unknown"][-1], "そのほか")
+
+
+if __name__ == "__main__":
+    unittest.main()

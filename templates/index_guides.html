@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="guide">
+  <h1 class="top-title">小学生の準備と買い物</h1>
+  <nav class="doors" aria-label="入口">
+    {% for d in doors %}<a href="{{ d.href }}"><b>{{ d.name }}</b><span>{{ d.text }}</span></a>
+    {% endfor %}
+  </nav>
+</section>
+{% endblock %}

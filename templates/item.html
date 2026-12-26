@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ r.item.name }}の単価ランキング</h1>
+<p class="lead">送料込みの商品だけを、ポイントを差し引いた実質価格で比べています。レビューが{{ r.item.min_review_count | default(10) }}件未満の商品は入れていません。取得日時:{{ fetched_at }}(日本時間)。{{ site.price_note }}。</p>
+
+{% if r.tables %}
+<dl class="legend" aria-label="表の見かた">
+  <dt>実質価格</dt><dd>送料込みの価格から、もらえるポイントを引いた金額です。</dd>
+  <dt>ポイント</dt><dd>取得時点の商品ごとの倍率で計算した目安です。キャンペーンの上乗せや上限は入れていません。</dd>
+  <dt>〇あたり</dt><dd>実質価格を総量で割った単価です(1Lあたり・1mあたりなど)。この列の安い順に並べています。</dd>
+  <dt>総量</dt><dd>商品名の数字から読み取った量と、その計算(例:2L×9本 = 18L)です。</dd>
+</dl>
+{% endif %}
+{% for t in r.tables %}
+<section>
+  <h2>{{ t.label }}{% if not loop.first %}(別表){% endif %}</h2>
+  {% if not loop.first and r.item.alt_note %}<p class="note">{{ r.item.alt_note }}</p>{% endif %}
+  {% include "_table.html" %}
+  {% include "_trend.html" %}
+</section>
+{% else %}
+<p>条件に合う商品がありませんでした。</p>
+{% endfor %}
+
+{% if r.item.tips %}
+<section class="tips">
+  <h2>比べるときの注意</h2>
+  <ul>
+  {% for t in r.item.tips %}<li>{{ t }}</li>
+  {% endfor %}</ul>
+</section>
+{% endif %}
+
+<section class="method">
+  <h2>計算のしかた</h2>
+  <ol>
+    <li>商品名から内容量と個数を読み取り、総量を出します(例:2L×9本 → 18L)。読み取った根拠は表の「総量」の列に出しています。</li>
+    <li>実質価格 = 価格 − ポイント(価格 × ポイント倍率)。ポイントは取得時点の商品ごとの倍率だけで計算しています(キャンペーンの上乗せは入れていません)。</li>
+    <li>実質単価 = 実質価格 ÷ 総量。安い順に、表ごとに上位{{ top_n }}件まで載せています。</li>
+    <li>量が読み取れない商品や、単価が同じ品目の中央値から大きく外れる商品は、推測せずに外しています。</li>
+  </ol>
+  <p>今回は{{ r.total_count }}件のうち{{ r.excluded | length }}件を、次の理由で外しました。</p>
+  {% set summary = r.excluded_summary() %}
+  {% if summary %}
+  <table class="excluded-summary">
+    <caption>外した理由と件数</caption>
+    <thead><tr><th scope="col">理由</th><th scope="col">件数</th></tr></thead>
+    <tbody>
+    {% for label, n in summary %}<tr><th scope="row">{{ label }}</th><td>{{ n }}件</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

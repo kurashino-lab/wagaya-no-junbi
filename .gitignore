@@ -3,5 +3,8 @@
 __pycache__/
 *.pyc
 dist/
+dist_preview/
 logs/*.csv
 logs/*.log
+data/history_fake/
+.wrangler/

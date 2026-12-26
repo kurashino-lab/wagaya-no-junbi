@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block main %}
+{% set has_links = g.groups | map(attribute="entries") | sum(start=[]) | selectattr("rakuten_url") | list | length > 0 %}
+{% set total = g.groups | map(attribute="entries") | map("length") | sum %}
+<article class="guide" data-guide="{{ g.slug }}">
+  <p class="guide-kind">読みもの</p>
+  <h1>{{ g.title }}</h1>
+  <p class="lead">{{ g.lead }}</p>
+  <nav class="toc" aria-label="このページの中身">
+    {% for grp in g.groups %}<a href="#g{{ loop.index }}">{{ grp.name }}({{ grp.entries | length }})</a>{% endfor %}
+  </nav>
+  <p class="guide-use" id="save-note">そろった物に印を付けられます。印は保存されず、ページを閉じると消えます。</p>
+  <p class="progress" id="progress" hidden><span aria-live="polite">印を付けた物:<b id="done">0</b>/{{ total }}</span> <button type="button" id="clear">印を全部消す</button></p>
+  <p class="guide-meta">この一覧の更新日:{{ g.updated }}。値段は載せていません(変わるため)。{% if has_links or preview %}「楽天市場で探す」などのリンクは広告です。商品の内容は、開いた楽天市場のページでご確認ください。{% endif %}</p>
+  {% for grp in g.groups %}
+  <section class="guide-group" id="g{{ loop.index }}">
+    <h2>{{ grp.name }}</h2>
+    {% if grp.note %}<p class="guide-note">{{ grp.note }}</p>{% endif %}
+    <ul class="checklist">
+    {% for e in grp.entries %}
+      <li>
+        <label><input type="checkbox" data-name="{{ e.name }}"> <span class="entry-name">{{ e.name }}</span></label>
+        {% if e.check %}<p class="entry-check"><b>{{ g.check_label or "学校の案内で確かめること" }}:</b>{{ e.check }}</p>{% endif %}
+        <p class="entry-point"><b>選ぶときのポイント:</b>{{ e.point }}</p>
+        {% if e.rakuten_url %}<p class="entry-link"><a href="{{ e.rakuten_url }}" rel="sponsored noopener">{% if e.rakuten_item %}楽天市場で商品を見る:{{ e.rakuten_item }}{% else %}楽天市場で「{{ e.link_word or e.name }}」を探す{% endif %}</a></p>
+        {% elif preview and e.link in ("item", "search") %}<p class="link-slot">リンクの場所:{% if e.link == "item" %}楽天市場で商品を見る:商品名(商品1点){% else %}楽天市場で「{{ e.link_word or e.name }}」を探す(検索結果){% endif %}</p>{% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</article>
+{% endblock %}
+{% block script %}<script src="{{ root }}static/guide.js" defer></script>{% endblock %}

@@ -1,0 +1,106 @@
+/* 道具(費用・習い事・宿題)に共通の見た目 */
+.tool-total { position:sticky; top:0; z-index:2; margin:8px 0; padding:8px 12px; background:#eef6f1; border:2px solid var(--accent); border-radius:8px; }
+.tool-total p { margin:0; font-size:13px; }
+.tool-total p:has(b) { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 10px; }
+.tool-total b { font-size:21px; white-space:nowrap; }
+.tool-total p:empty { display:none; }
+.tool .checklist .tool-error { margin:4px 0 0 28px; font-size:13px; }
+.tool-error:empty { display:none; }
+.tool-error { color:#8a1c1c; font-weight:600; }
+.tool-in { flex:none; font-size:14px; }
+.tool .checklist .tool-in input { width:5.6em; height:auto; min-height:42px; font-size:16px; padding:5px 7px; text-align:right; border:1px solid #999; border-radius:6px; }  /* 16px未満はiPhoneで拡大される */
+.tool-in input::placeholder { color:#767676; }
+.tool input, .tool select, .tool button { scroll-margin:var(--tool-top, 130px) 0 24px; }   /* 上に残る合計の下に隠れないように */
+.tool .checklist .tool-in input[aria-invalid="true"] { border:2px solid #8a1c1c; }
+.cost-sub:has(.entry-link, .link-slot) { margin-top:10px; }   /* 金額欄とリンクを押しまちがえないように */
+.cost-sub { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.tool li.off .facts, .tool li.off .entry-name { color:#6b6b6b; font-weight:400; }
+.tool-buttons button { font:inherit; font-size:14px; min-height:42px; padding:8px 14px; border:1px solid var(--accent); border-radius:6px; background:#fff; color:var(--fg); }
+.tool-about ul { margin:4px 0 10px; padding-left:20px; font-size:14px; }
+@media print {
+  .pr-bar, .sample-bar, .site-footer, .tool-buttons, .tool .link-slot, .tool .entry-link, .tool .lead { display:none; }
+  .tool li.off, .tool .guide-group:not(:has(li:not(.off))), .tool-how { display:none; }        /* 紙には、買う物だけを出す */
+  .tool-total { position:static; }
+  .tool li { break-inside:avoid; }
+  .tool .checklist li { padding:3px 0; }
+  .tool-in input::placeholder { color:transparent; }
+}
+
+/* 習い事・宿題 */
+.tool select, .tool input[type="date"], .hw-row input { min-height:42px; font:inherit; font-size:16px; padding:6px 8px; border:1px solid #999; border-radius:6px; background:#fff; color:var(--fg); }
+.tool-card, .hw-week { min-width:0; margin:0 0 12px; border:1px solid var(--line); border-radius:8px; background:#fff; padding:6px 12px 12px; }
+.tool-card legend, .hw-week legend { font-weight:700; padding:0 4px; }
+.tool-line { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:8px 0; font-size:15px; }
+.tool-line small { display:block; font-size:12px; color:var(--muted); }
+.tool-line .tool-in input { width:6.4em; }
+.tool-in input { min-height:42px; font:inherit; font-size:16px; padding:5px 7px; text-align:right; border:1px solid #999; border-radius:6px; }
+.tool-hint { margin:0; font-size:13px; color:#444; }
+.tool-hint:empty { display:none; }
+.tool p.tool-error { margin:0 0 4px; font-size:13px; }
+.tool-card button, .hw-offs button { min-height:42px; font:inherit; font-size:13px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--fg); }
+.tool [hidden] { display:none; }
+.hw-week { display:flex; flex-wrap:wrap; gap:4px 14px; }
+.hw-week label { min-height:42px; min-width:44px; display:inline-flex; align-items:center; gap:4px; }
+.hw-week input { width:20px; height:20px; }
+.hw-offs { display:flex; flex-wrap:wrap; gap:6px; margin:0; }
+.hw-row { display:grid; grid-template-columns:minmax(0, 1fr) 4.2em auto 44px; gap:6px; margin:6px 0; }
+.hw-row input { min-width:0; }
+.hw-row button { font:inherit; font-size:18px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--fg); }
+.hw-row p { grid-column:1 / -1; }
+@media (max-width:480px) { .hw-row { grid-template-columns:4.6em 1fr 44px; margin:12px 0; } .hw-row [data-f="name"] { grid-column:1 / -1; } }   /* スマホでは、名前を1行に広く */
+.tool-about li:has(a) { margin:14px 0; }
+.tool-about li a { display:inline-block; padding:8px 0; margin:-8px 0; }
+.tool .checklist .row-top label { min-height:42px; }
+.ms-guide a { display:block; padding:10px 0; }
+.hw-msg { font-weight:600; }
+.hw-plan { width:100%; border-collapse:collapse; background:#fff; font-size:15px; }
+.hw-plan th, .hw-plan td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+.hw-plan th { font-size:13px; white-space:nowrap; }
+.hw-plan td:first-child { white-space:nowrap; width:1%; }
+.hw-plan .rest, .hw-plan .spare { background:#f4f4ef; color:#555; }
+.hw-plan td div { overflow-wrap:anywhere; padding-left:1.4em; text-indent:-1.4em; }
+.hw-plan .rest div, .hw-plan .spare div { padding-left:0; text-indent:0; }
+.hw-off-add { margin:0 0 8px; text-align:right; }
+.tool-ask { font-weight:600; }
+@media print {
+  .hw-form, .hw-msg, .hw-fix, .tool-card button, .tool-card .tool-line:has(input:placeholder-shown), .ls-note { display:none; }
+  .hw-plan tr, .tool-card { break-inside:avoid; }
+  .hw-plan td { padding:3px 8px; }
+}
+
+/* ます計算 */
+.ms-nums { display:grid; grid-template-columns:repeat(5, auto); gap:4px 14px; }
+.ms-closed { display:none; }
+.ms-rule { margin:0 0 6px; font-size:14px; }
+.ms-write { display:flex; flex-wrap:wrap; gap:4px; margin:0 0 8px; font-size:14px; }
+.ms-write, .ms-table { max-width:300px; }
+.ms-wide .ms-write, .ms-wide .ms-table { max-width:560px; }
+.ms-write span { min-width:3.6em; border-bottom:1px solid #999; text-align:right; }
+.ms-write span:nth-child(4) { margin-left:auto; }
+.ms-write .ms-name { flex-basis:100%; text-align:left; margin-bottom:4px; }
+.ms-all { min-height:42px; align-self:center; font:inherit; font-size:13px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--fg); }
+.ms-table { width:100%; border-collapse:collapse; table-layout:fixed; background:#fff; font-variant-numeric:tabular-nums; }
+.ms-table th, .ms-table td { border:1px solid #777; padding:0; height:2.4em; text-align:center; font-size:15px; }
+.ms-table th, .ms-table .ms-sign { background:#eef4f0; font-weight:700; }
+@media print {
+  body { background:#fff; }
+  .ms-form, .tool:has(.ms-table) h1 { display:none; }
+  .ms-closed { display:block; }
+  .ms-sheet { break-inside:avoid; }
+  #ms-answer { break-before:page; }
+  .ms-sheet .ms-write, .ms-sheet .ms-table { max-width:none; }
+  .ms-rule { font-size:14pt; }
+  .ms-table th, .ms-table td { height:15mm; font-size:16pt; }
+  .ms-write { font-size:13pt; margin:4mm 0 6mm; }
+}
+
+/* 広い画面で、見出しと入力欄が離れすぎないようにする */
+@media screen { .tool { max-width:600px; margin-left:auto; margin-right:auto; } }
+
+/* スマホでは、上に残る合計を低くして、入力する所を広く残す */
+@media screen and (max-width:480px) {
+  .tool-total { padding:4px 10px; line-height:1.35; }
+  .tool-total b { font-size:17px; }
+  .tool-total p { font-size:12px; }
+}
+@media print { .tool-about li:has(a) { margin:2px 0; } .tool .checklist .row-top label { min-height:0; } .cost-sub:has(.entry-link, .link-slot) { margin-top:0; } }

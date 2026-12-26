@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ root }}static/tool.css">
+{% endblock %}
+{% macro field(f, label, note) %}
+        <label class="tool-line"><span>{{ label }}<small>{{ note }}</small></span> <span class="tool-in"><input type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder=" " data-f="{{ f }}"> 円</span></label>
+        <p class="tool-error" data-err="{{ f }}"></p>
+{% endmacro %}
+{% block main %}
+<article class="guide short tool" data-lessons>
+  <h1>{{ c.title }}</h1>
+  <p class="lead">習い事を選ぶと、月謝の目安で合計が出ます。金額が分かったら入れてください。</p>
+  <div class="tool-total" aria-live="polite">
+    <p><span>1か月</span> <b id="ls-month">—</b></p>
+    <p><span>最初の1年</span> <b id="ls-year">—</b></p>
+    <p id="ls-long-row"><span><span id="ls-n">3</span>年続けると</span> <b id="ls-long">—</b></p>
+    <p id="ls-ask" class="tool-ask"></p>
+    <p id="ls-error" class="tool-error"></p>
+  </div>
+  <p class="guide-note ls-note">月謝が空のときは目安の幅で、ほかの空の欄は0円で計算します。</p>
+  <p><label>続ける年数 <select id="ls-years">{% for n in range(2, 7) %}<option value="{{ n }}"{% if n == 3 %} selected{% endif %}>{{ n }}年</option>{% endfor %}</select></label></p>
+  <noscript><p class="guide-note">合計を出すには、ブラウザの JavaScript を使える設定にしてください。</p></noscript>
+  <div id="ls-cards"></div>
+  <template id="ls-card">
+    <fieldset class="tool-card">
+      <legend></legend>
+      <label class="tool-line"><span>習い事</span> <select data-f="kind"><option value="">選んでください</option>{% for x in lessons %}<option value="{{ x.name }}" data-lo="{{ x.lo }}" data-hi="{{ x.hi }}"{% if x.single %} data-single{% endif %}>{{ x.name }}</option>{% endfor %}<option value="ほかの習い事">ほかの習い事</option></select></label>
+      <p class="tool-hint" data-hint></p>
+{{ field("fee", "月謝", "") }}
+{{ field("monthly", "ほかに毎月", "交通費・施設費など") }}
+{{ field("yearly", "1年にかかる分", "発表会・合宿・年会費など") }}
+{{ field("first", "最初だけ", "入会金・道具など") }}
+      <button type="button" data-remove>この習い事を消す</button>
+    </fieldset>
+  </template>
+  <p class="tool-buttons"><button type="button" id="ls-add">習い事を足す(兄弟の分も)</button> <button type="button" id="ls-print">印刷する</button></p>
+  <section class="tool-about">
+    <div class="tool-how">
+    <h2>計算のしかた</h2>
+    <ul>
+      <li>1か月 = 月謝 + ほかに毎月</li>
+      <li>最初の1年 = 1か月 × 12 + 1年にかかる分 + 最初だけ</li>
+      <li>続けた合計 = (1か月 × 12 + 1年にかかる分)× 年数 + 最初だけ</li>
+      <li>月謝がずっと同じとして計算します。学年や回数で変わることがあります。</li>
+      <li>入れた数字は、保存も送信もしません。ページを閉じると消えます。</li>
+    </ul>
+    </div>
+    <h2>月謝の目安の出どころ</h2>
+    <p class="guide-note">次の3つの記事に書かれた月謝の、低い所から高い所までの幅です。<b>調査の平均ではありません。</b>週に何回の金額かが書かれていない記事もあります。ピアノには、音楽教室の金額も入っています。教室や地域で変わるので、教室で確かめてください。</p>
+    <ul>
+    {% for a in c.articles.values() %}
+      <li><a href="{{ a.url }}" rel="noopener">{{ a.text }}</a></li>
+    {% endfor %}
+    </ul>
+    <p class="guide-note">更新日:{{ c.updated }}</p>
+  </section>
+</article>
+{% endblock %}
+{% block script %}<script src="{{ root }}static/tool.js" defer></script><script src="{{ root }}static/lessons.js" defer></script>{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="lead">
+  <h1>{{ site.name }}</h1>
+  <p>楽天市場の日用品を、送料込み・ポイントを差し引いた<strong>1単位あたりの実質価格</strong>で比べています。取得日時:{{ fetched_at }}(日本時間)。{{ site.price_note }}。</p>
+  <p class="card-guide">各カードは、品目ごとの単価1位です。「価格 − ポイント = 実質価格」を、商品名から読み取った総量で割っています。</p>
+</section>
+<section class="cards">
+{% for r in rankings %}
+  {% set t = r.tables[0] if r.tables else none %}
+  <article class="card">
+    <h2><a href="items/{{ r.item.slug }}/">{{ r.item.name }}</a></h2>
+    {% if t and t.rows %}
+      {% set top = t.rows[0] %}
+      <p class="card-top"><span class="label">{{ t.label }}の1位</span><span class="price">{{ top.unit_price | uprice }}円</span></p>
+      <p class="card-name">{{ top.name }}</p>
+      <p class="card-sub">価格 {{ top.price | yen }}円 − {{ top.points | yen }}pt = 実質 {{ top.effective | yen }}円 ÷ {{ top.total | num }}{{ t.u }}</p>
+      {% if top.detail %}<p class="card-basis">総量の根拠:{{ top.detail }}</p>{% endif %}
+    {% else %}
+      <p>条件に合う商品がありませんでした。</p>
+    {% endif %}
+    <p class="more"><a href="items/{{ r.item.slug }}/">ランキングと計算根拠を見る</a></p>
+  </article>
+{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,558 @@
+{
+ "_note": "架空のデータ(見本ページ用)。楽天のデータではない。商品名・ショップ名・価格はすべて手で作ったもの",
+ "fetched_at": "2026-12-14T06:00:00+09:00",
+ "items": {
+  "water-2l": [
+   {
+    "name": "見本の天然水 2L×9本",
+    "price": 1580,
+    "point_rate": 1,
+    "review_count": 320,
+    "review_average": 4.5,
+    "shop": "見本ショップA",
+    "url": "https://example.invalid/sample/water-2l/1",
+    "postage_included": true
+   },
+   {
+    "name": "見本の軟水 2L×6本×2ケース",
+    "price": 2280,
+    "point_rate": 2,
+    "review_count": 1250,
+    "review_average": 4.4,
+    "shop": "見本ショップB",
+    "url": "https://example.invalid/sample/water-2l/2",
+    "postage_included": true
+   },
+   {
+    "name": "見本の天然水 2,000ml×12本",
+    "price": 2150,
+    "point_rate": 1,
+    "review_count": 88,
+    "review_average": 4.3,
+    "shop": "見本ショップC",
+    "url": "https://example.invalid/sample/water-2l/3",
+    "postage_included": true
+   },
+   {
+    "name": "見本の水 2L×6本 計12本",
+    "price": 1990,
+    "point_rate": 5,
+    "review_count": 45,
+    "review_average": 4.2,
+    "shop": "見本ショップD",
+    "url": "https://example.invalid/sample/water-2l/4",
+    "postage_included": true
+   },
+   {
+    "name": "見本の天然水 2L x 10本",
+    "price": 1720,
+    "point_rate": 1,
+    "review_count": 512,
+    "review_average": 4.6,
+    "shop": "見本ショップE",
+    "url": "https://example.invalid/sample/water-2l/5",
+    "postage_included": true
+   },
+   {
+    "name": "見本の天然水 (2L×6本)×2箱",
+    "price": 2480,
+    "point_rate": 1,
+    "review_count": 30,
+    "review_average": 4.1,
+    "shop": "見本ショップA",
+    "url": "https://example.invalid/sample/water-2l/6",
+    "postage_included": true
+   },
+   {
+    "name": "見本のミネラルウォーター 2リットル 9本入り",
+    "price": 1490,
+    "point_rate": 1,
+    "review_count": 9,
+    "review_average": 4.0,
+    "shop": "見本ショップB",
+    "url": "https://example.invalid/sample/water-2l/7",
+    "postage_included": true
+   },
+   {
+    "name": "見本の天然水 2L×9本",
+    "price": 1380,
+    "point_rate": 1,
+    "review_count": 140,
+    "review_average": 4.4,
+    "shop": "見本ショップC",
+    "url": "https://example.invalid/sample/water-2l/8",
+    "postage_included": false
+   },
+   {
+    "name": "見本の天然水 選べる 2L×9本 / 500ml×24本",
+    "price": 1800,
+    "point_rate": 1,
+    "review_count": 200,
+    "review_average": 4.3,
+    "shop": "見本ショップD",
+    "url": "https://example.invalid/sample/water-2l/9",
+    "postage_included": true
+   },
+   {
+    "name": "見本の天然水 お徳用 2ケース 2L×6本",
+    "price": 2600,
+    "point_rate": 1,
+    "review_count": 60,
+    "review_average": 4.2,
+    "shop": "見本ショップE",
+    "url": "https://example.invalid/sample/water-2l/10",
+    "postage_included": true
+   },
+   {
+    "name": "見本のミネラルウォーター 2L×12本",
+    "price": 9800,
+    "point_rate": 1,
+    "review_count": 15,
+    "review_average": 3.9,
+    "shop": "見本ショップA",
+    "url": "https://example.invalid/sample/water-2l/11",
+    "postage_included": true
+   },
+   {
+    "name": "見本の天然水 2L×12本",
+    "price": 2080,
+    "point_rate": 10,
+    "review_count": 77,
+    "review_average": 4.5,
+    "shop": "見本ショップB",
+    "url": "https://example.invalid/sample/water-2l/12",
+    "postage_included": true
+   }
+  ],
+  "toilet-paper": [
+   {
+    "name": "見本のトイレットペーパー 12ロール×8パック 30m ダブル",
+    "price": 5980,
+    "point_rate": 1,
+    "review_count": 900,
+    "review_average": 4.5,
+    "shop": "見本ショップA",
+    "url": "https://example.invalid/sample/toilet-paper/1",
+    "postage_included": true
+   },
+   {
+    "name": "見本のトイレットペーパー シングル 1ロール60m 18ロール×4パック",
+    "price": 6480,
+    "point_rate": 2,
+    "review_count": 410,
+    "review_average": 4.4,
+    "shop": "見本ショップB",
+    "url": "https://example.invalid/sample/toilet-paper/2",
+    "postage_included": true
+   },
+   {
+    "name": "見本のトイレットペーパー 1ロール50m 12ロール×6パック シングル",
+    "price": 4380,
+    "point_rate": 1,
+    "review_count": 66,
+    "review_average": 4.2,
+    "shop": "見本ショップC",
+    "url": "https://example.invalid/sample/toilet-paper/3",
+    "postage_included": true
+   },
+   {
+    "name": "見本のトイレットペーパー 96ロール",
+    "price": 5280,
+    "point_rate": 1,
+    "review_count": 35,
+    "review_average": 4.0,
+    "shop": "見本ショップD",
+    "url": "https://example.invalid/sample/toilet-paper/4",
+    "postage_included": true
+   },
+   {
+    "name": "見本のトイレットペーパー 72ロール",
+    "price": 4180,
+    "point_rate": 3,
+    "review_count": 120,
+    "review_average": 4.3,
+    "shop": "見本ショップE",
+    "url": "https://example.invalid/sample/toilet-paper/5",
+    "postage_included": true
+   },
+   {
+    "name": "見本のトイレットペーパー 12ロール×8パック 25m ダブル",
+    "price": 4980,
+    "point_rate": 1,
+    "review_count": 5,
+    "review_average": 4.1,
+    "shop": "見本ショップA",
+    "url": "https://example.invalid/sample/toilet-paper/6",
+    "postage_included": true
+   },
+   {
+    "name": "見本のトイレットペーパー まとめ買い",
+    "price": 3980,
+    "point_rate": 1,
+    "review_count": 300,
+    "review_average": 4.2,
+    "shop": "見本ショップB",
+    "url": "https://example.invalid/sample/toilet-paper/7",
+    "postage_included": true
+   }
+  ],
+  "rice": [
+   {
+    "name": "見本の米 5kg 令和7年産",
+    "price": 3980,
+    "point_rate": 1,
+    "review_count": 640,
+    "review_average": 4.4,
+    "shop": "見本ショップA",
+    "url": "https://example.invalid/sample/rice/1",
+    "postage_included": true
+   },
+   {
+    "name": "見本の米 5kg×2袋",
+    "price": 7580,
+    "point_rate": 2,
+    "review_count": 310,
+    "review_average": 4.5,
+    "shop": "見本ショップB",
+    "url": "https://example.invalid/sample/rice/2",
+    "postage_included": true
+   },
+   {
+    "name": "見本のお米 10kg(5kg×2)",
+    "price": 7280,
+    "point_rate": 1,
+    "review_count": 95,
+    "review_average": 4.3,
+    "shop": "見本ショップC",
+    "url": "https://example.invalid/sample/rice/3",
+    "postage_included": true
+   },
+   {
+    "name": "見本の無洗米 4.5kg",
+    "price": 3780,
+    "point_rate": 5,
+    "review_count": 42,
+    "review_average": 4.2,
+    "shop": "見本ショップD",
+    "url": "https://example.invalid/sample/rice/4",
+    "postage_included": true
+   },
+   {
+    "name": "見本の米 2kg×3袋",
+    "price": 5180,
+    "point_rate": 1,
+    "review_count": 120,
+    "review_average": 4.1,
+    "shop": "見本ショップE",
+    "url": "https://example.invalid/sample/rice/5",
+    "postage_included": true
+   },
+   {
+    "name": "見本のブレンド米 5キロ",
+    "price": 3480,
+    "point_rate": 1,
+    "review_count": 210,
+    "review_average": 3.9,
+    "shop": "見本ショップF",
+    "url": "https://example.invalid/sample/rice/6",
+    "postage_included": true
+   },
+   {
+    "name": "見本の米 選べる 5kg/10kg",
+    "price": 3980,
+    "point_rate": 1,
+    "review_count": 500,
+    "review_average": 4.5,
+    "shop": "見本ショップG",
+    "url": "https://example.invalid/sample/rice/7",
+    "postage_included": true
+   },
+   {
+    "name": "見本の米 1kg",
+    "price": 980,
+    "point_rate": 1,
+    "review_count": 80,
+    "review_average": 4.0,
+    "shop": "見本ショップH",
+    "url": "https://example.invalid/sample/rice/8",
+    "postage_included": true
+   },
+   {
+    "name": "見本の米 5kg 送料別",
+    "price": 3280,
+    "point_rate": 1,
+    "review_count": 150,
+    "review_average": 4.2,
+    "shop": "見本ショップA",
+    "url": "https://example.invalid/sample/rice/9",
+    "postage_included": false
+   },
+   {
+    "name": "見本の米 10kg",
+    "price": 7980,
+    "point_rate": 1,
+    "review_count": 6,
+    "review_average": 4.8,
+    "shop": "見本ショップB",
+    "url": "https://example.invalid/sample/rice/10",
+    "postage_included": true
+   }
+  ],
+  "laundry-detergent": [
+   {
+    "name": "見本の液体洗剤 超濃縮 詰め替え 950ml×6個",
+    "price": 3480,
+    "point_rate": 1,
+    "review_count": 880,
+    "review_average": 4.6,
+    "shop": "見本ショップA",
+    "url": "https://example.invalid/sample/laundry-detergent/1",
+    "postage_included": true
+   },
+   {
+    "name": "見本の液体洗剤 つめかえ用 2.0L",
+    "price": 1580,
+    "point_rate": 1,
+    "review_count": 240,
+    "review_average": 4.4,
+    "shop": "見本ショップB",
+    "url": "https://example.invalid/sample/laundry-detergent/2",
+    "postage_included": true
+   },
+   {
+    "name": "見本の液体洗剤 詰め替え 400ml×12袋",
+    "price": 3280,
+    "point_rate": 3,
+    "review_count": 61,
+    "review_average": 4.3,
+    "shop": "見本ショップC",
+    "url": "https://example.invalid/sample/laundry-detergent/3",
+    "postage_included": true
+   },
+   {
+    "name": "見本の液体洗剤 詰め替え 1,800ml×3袋",
+    "price": 3980,
+    "point_rate": 1,
+    "review_count": 150,
+    "review_average": 4.5,
+    "shop": "見本ショップD",
+    "url": "https://example.invalid/sample/laundry-detergent/4",
+    "postage_included": true
+   },
+   {
+    "name": "見本の液体洗剤 詰め替え 超特大 1,620g",
+    "price": 1280,
+    "point_rate": 1,
+    "review_count": 330,
+    "review_average": 4.4,
+    "shop": "見本ショップE",
+    "url": "https://example.invalid/sample/laundry-detergent/5",
+    "postage_included": true
+   },
+   {
+    "name": "見本の粉末洗剤 1.5kg×4箱",
+    "price": 2980,
+    "point_rate": 1,
+    "review_count": 210,
+    "review_average": 4.2,
+    "shop": "見本ショップF",
+    "url": "https://example.invalid/sample/laundry-detergent/6",
+    "postage_included": true
+   },
+   {
+    "name": "見本の洗濯洗剤 詰め替え 1.1kg×6袋",
+    "price": 4280,
+    "point_rate": 2,
+    "review_count": 45,
+    "review_average": 4.3,
+    "shop": "見本ショップG",
+    "url": "https://example.invalid/sample/laundry-detergent/7",
+    "postage_included": true
+   },
+   {
+    "name": "見本の洗濯洗剤 詰め替え 大容量",
+    "price": 2480,
+    "point_rate": 1,
+    "review_count": 400,
+    "review_average": 4.5,
+    "shop": "見本ショップH",
+    "url": "https://example.invalid/sample/laundry-detergent/8",
+    "postage_included": true
+   },
+   {
+    "name": "見本のジェルボール 詰め替え 30個入",
+    "price": 1480,
+    "point_rate": 1,
+    "review_count": 260,
+    "review_average": 4.4,
+    "shop": "見本ショップA",
+    "url": "https://example.invalid/sample/laundry-detergent/9",
+    "postage_included": true
+   }
+  ],
+  "tissue": [
+   {
+    "name": "見本のティッシュ 150組 5箱入×12パック",
+    "price": 4380,
+    "point_rate": 1,
+    "review_count": 1500,
+    "review_average": 4.5,
+    "shop": "見本ショップA",
+    "url": "https://example.invalid/sample/tissue/1",
+    "postage_included": true
+   },
+   {
+    "name": "見本のティッシュ 200組 5箱×12パック",
+    "price": 5980,
+    "point_rate": 1,
+    "review_count": 420,
+    "review_average": 4.6,
+    "shop": "見本ショップB",
+    "url": "https://example.invalid/sample/tissue/2",
+    "postage_included": true
+   },
+   {
+    "name": "見本のティッシュ 180組×5箱×10パック",
+    "price": 4580,
+    "point_rate": 3,
+    "review_count": 88,
+    "review_average": 4.4,
+    "shop": "見本ショップC",
+    "url": "https://example.invalid/sample/tissue/3",
+    "postage_included": true
+   },
+   {
+    "name": "見本のティッシュ 160組 60箱",
+    "price": 4280,
+    "point_rate": 1,
+    "review_count": 130,
+    "review_average": 4.3,
+    "shop": "見本ショップD",
+    "url": "https://example.invalid/sample/tissue/4",
+    "postage_included": true
+   },
+   {
+    "name": "見本のティッシュ 200組×5箱",
+    "price": 598,
+    "point_rate": 1,
+    "review_count": 52,
+    "review_average": 4.1,
+    "shop": "見本ショップE",
+    "url": "https://example.invalid/sample/tissue/5",
+    "postage_included": true
+   },
+   {
+    "name": "見本のティッシュペーパー 5箱パック",
+    "price": 498,
+    "point_rate": 1,
+    "review_count": 300,
+    "review_average": 4.2,
+    "shop": "見本ショップF",
+    "url": "https://example.invalid/sample/tissue/6",
+    "postage_included": true
+   },
+   {
+    "name": "見本のティッシュ 150組 5箱入×12パック",
+    "price": 3980,
+    "point_rate": 1,
+    "review_count": 3,
+    "review_average": 4.9,
+    "shop": "見本ショップG",
+    "url": "https://example.invalid/sample/tissue/7",
+    "postage_included": true
+   },
+   {
+    "name": "見本のティッシュ 200組 5箱×12パック",
+    "price": 5480,
+    "point_rate": 1,
+    "review_count": 700,
+    "review_average": 4.5,
+    "shop": "見本ショップH",
+    "url": "https://example.invalid/sample/tissue/8",
+    "postage_included": false
+   }
+  ],
+  "dish-detergent": [
+   {
+    "name": "見本の食器用洗剤 詰め替え 1,380ml",
+    "price": 980,
+    "point_rate": 1,
+    "review_count": 760,
+    "review_average": 4.5,
+    "shop": "見本ショップA",
+    "url": "https://example.invalid/sample/dish-detergent/1",
+    "postage_included": true
+   },
+   {
+    "name": "見本の食器用洗剤 濃縮 詰め替え 910ml×4個",
+    "price": 2380,
+    "point_rate": 1,
+    "review_count": 190,
+    "review_average": 4.4,
+    "shop": "見本ショップB",
+    "url": "https://example.invalid/sample/dish-detergent/2",
+    "postage_included": true
+   },
+   {
+    "name": "見本の食器用洗剤 つめかえ 4L",
+    "price": 1980,
+    "point_rate": 2,
+    "review_count": 75,
+    "review_average": 4.2,
+    "shop": "見本ショップC",
+    "url": "https://example.invalid/sample/dish-detergent/3",
+    "postage_included": true
+   },
+   {
+    "name": "見本の食器用洗剤 詰め替え 770ml×6本",
+    "price": 2780,
+    "point_rate": 1,
+    "review_count": 230,
+    "review_average": 4.6,
+    "shop": "見本ショップD",
+    "url": "https://example.invalid/sample/dish-detergent/4",
+    "postage_included": true
+   },
+   {
+    "name": "見本の食器用洗剤 詰替 400ml×10袋",
+    "price": 2480,
+    "point_rate": 5,
+    "review_count": 40,
+    "review_average": 4.3,
+    "shop": "見本ショップE",
+    "url": "https://example.invalid/sample/dish-detergent/5",
+    "postage_included": true
+   },
+   {
+    "name": "見本の食器用洗剤 詰め替え 1.2L×3本",
+    "price": 1980,
+    "point_rate": 1,
+    "review_count": 110,
+    "review_average": 4.4,
+    "shop": "見本ショップF",
+    "url": "https://example.invalid/sample/dish-detergent/6",
+    "postage_included": true
+   },
+   {
+    "name": "見本の食器用洗剤 詰め替え 業務用",
+    "price": 1580,
+    "point_rate": 1,
+    "review_count": 90,
+    "review_average": 4.0,
+    "shop": "見本ショップG",
+    "url": "https://example.invalid/sample/dish-detergent/7",
+    "postage_included": true
+   },
+   {
+    "name": "見本の食器用洗剤 詰め替え 4L",
+    "price": 380,
+    "point_rate": 1,
+    "review_count": 25,
+    "review_average": 3.5,
+    "shop": "見本ショップH",
+    "url": "https://example.invalid/sample/dish-detergent/8",
+    "postage_included": true
+   }
+  ]
+ }
+}

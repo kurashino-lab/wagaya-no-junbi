@@ -1,0 +1,12 @@
+    <div class="calc-form">
+      {% for k in ("A", "B") %}
+      <fieldset data-calc="{{ k }}">
+        <legend>商品{{ k }}</legend>
+        <label>値段 <span><input type="number" inputmode="numeric" min="0" max="9999999" step="1" data-f="price"> 円</span></label>
+        <label>送料 <span><input type="number" inputmode="numeric" min="0" max="9999999" step="1" data-f="ship"> 円</span></label>
+        <label>数 <span><input type="number" inputmode="numeric" min="1" max="9999999" step="1" data-f="qty"> 個</span></label>
+        <p class="calc-one">1つあたり <output>—</output></p>
+      </fieldset>
+      {% endfor %}
+    </div>
+    <p class="calc-result" id="calc-result" aria-live="polite">値段と数を入れてください。</p>

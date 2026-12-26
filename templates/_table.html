@@ -1,0 +1,28 @@
+{# 1つの単位の比較表。t = {"unit","label","rows"} #}
+<p class="table-note">{{ t.label }}の実質価格(安い順)。取得日時 {{ fetched_at }}。{{ site.price_note }}。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="{{ r.item.name }} {{ t.label }}の比較表">
+<table class="rank">
+  <caption class="visually-hidden">{{ r.item.name }} {{ t.label }}の実質価格(安い順)</caption>
+  <thead><tr>
+    <th scope="col">順位</th><th scope="col">{{ t.label }}</th><th scope="col">商品</th>
+    <th scope="col">価格(送料込み)</th><th scope="col">ポイント</th><th scope="col">実質価格</th>
+    <th scope="col">総量(読み取り根拠)</th><th scope="col">レビュー</th>
+  </tr></thead>
+  <tbody>
+  {% for row in t.rows %}
+  <tr>
+    <td class="num rank-no">{{ row.rank }}</td>
+    <td class="num strong">{{ row.unit_price | uprice }}円</td>
+    <td class="name"><a href="{{ row.url }}" rel="sponsored noopener" target="_blank">{{ row.name }}</a><br><small>{{ row.shop }}</small></td>
+    <td class="num">{{ row.price | yen }}円</td>
+    <td class="num">{{ row.points | yen }}pt<br><small>{{ row.point_rate | num }}%</small></td>
+    <td class="num">{{ row.effective | yen }}円</td>
+    <td class="basis">{{ row.detail }}{% if row.extra and row.extra.ply %}<br><small class="ply">{{ row.extra.ply }}</small>{% endif %}{% if row.extra and row.extra.concentrate %}<br><small class="concentrate">{{ row.extra.concentrate }}(商品名の表記)</small>{% endif %}</td>
+    <td class="num">{{ row.review_count | yen }}件{% if row.review_average %}<br><small>平均{{ row.review_average }}</small>{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8">条件に合う商品がありませんでした。</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
