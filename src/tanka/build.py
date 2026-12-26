@@ -46,11 +46,10 @@ GUIDES_DESCRIPTION = "小学校の入学準備・進級準備のチェックリ�
 
 TOOLS = ("cost", "lessons", "homework", "masu")   # 道具のページ(config/<名前>.yaml、templates/<名前>.html、static/<名前>.js)
 
-# 読みものだけのサイトのトップ:入口は3つだけ
+# 読みものだけのサイトのトップの入口(1つあたり計算と道具は、下の「べんりな道具」に出す)
 TOP_DOORS = [
-    {"href": "guides/nyugaku/", "name": "入学準備", "text": "いつ・いくらで買うか"},
-    {"href": "guides/shinkyu/", "name": "進級準備", "text": "見直す物と、買い足す物"},
-    {"href": "calc/", "name": "1つあたり計算", "text": "どちらが安いか比べる"},
+    {"href": "guides/nyugaku/", "name": "入学準備", "text": "いつ・いくらで買うか", "icon": "🎒", "color": "c-orange"},
+    {"href": "guides/shinkyu/", "name": "進級準備", "text": "見直す物と、買い足す物", "icon": "📚", "color": "c-green"},
 ]
 
 
@@ -163,7 +162,8 @@ def build_guides(out: Path, root: Path = ROOT, preview: bool = False) -> list[di
     if not tools:
         for f in ("tool.js", "tool.css"):
             (out / "static" / f).unlink(missing_ok=True)
-    common = {"site": {**SITE, "description": GUIDES_DESCRIPTION}, "sample": False, "guides_only": True, "preview": preview, "nav": [], "tools": [{"slug": k, "name": c["nav_name"]} for k, c in tools.items()],
+    common = {"site": {**SITE, "description": GUIDES_DESCRIPTION}, "sample": False, "guides_only": True, "preview": preview, "nav": [], "tools": [{"slug": k, "name": c["nav_name"], **c["door"]} for k, c in tools.items()],
+              "chara": yaml.safe_load((root / "config/chara.yaml").read_text("utf-8")),
               "guides": [{"slug": g["slug"], "name": g.get("nav_name") or g["title"]} for g in guides]}
     _write(out / "index.html", env.get_template("index_guides.html").render(
         **common, root="./", page_title="小学校の入学準備・進級準備", doors=TOP_DOORS))

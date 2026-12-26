@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% from "_talk.html" import talk, icon with context %}
 {% block main %}
 {# check: false の組は、印を付けない一覧(値段や店の例)。facts は3つに決まらない組で使う #}
 {% set total = g.groups | rejectattr("check", "defined") | map(attribute="entries") | map("length") | sum %}
 {% set has_links = g.groups | map(attribute="entries") | sum(start=[]) | selectattr("rakuten_url") | list | length > 0 %}
 <article class="guide short" data-guide="{{ g.slug }}">
-  <h1>{{ g.title }}</h1>
+  {{ talk(g.slug, g.title) }}
 {% set ns = namespace(shown=false) %}
   {% for grp in g.groups %}
   {% set check = grp.check is not defined %}
@@ -21,7 +22,7 @@
       <li>
         <div class="row-top">
           {% if check %}
-          <label><input type="checkbox" id="c{{ gi }}-{{ loop.index }}" data-name="{{ e.name }}"> <span class="entry-name">{{ e.name }}</span></label>
+          <label><input type="checkbox" id="c{{ gi }}-{{ loop.index }}" data-name="{{ e.name }}"> {% if chara and chara.icons[e.name] %}<span class="ic" aria-hidden="true">{{ icon(e.name) }}</span>{% endif %}<span class="entry-name">{{ e.name }}</span></label>
           {% else %}
           <span class="entry-name plain">{{ e.name }}</span>
           {% endif %}

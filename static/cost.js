@@ -24,17 +24,19 @@
 
   var root = document.querySelector("[data-cost]");
   if (!root) return;
-  var rows = Array.prototype.map.call(root.querySelectorAll("[data-row]"), function (li) {
-    var num = function (k) { return li.dataset[k] === undefined ? null : Number(li.dataset[k]); };
-    return { li: li, name: li.dataset.name, lo: num("lo"), hi: num("hi"),
-             box: li.querySelector('input[type="checkbox"]'), input: li.querySelector('input[type="text"]'), err: li.querySelector(".tool-error"), auto: false };
+  var rows = Array.prototype.map.call(root.querySelectorAll("[data-row]"), function (row) {
+    var num = function (k) { return row.dataset[k] === undefined ? null : Number(row.dataset[k]); };
+    var box = document.getElementById(row.dataset.for), note = box.closest("label").querySelector("small");
+    return { name: row.dataset.name, lo: num("lo"), hi: num("hi"), box: box, note: note, usual: note.textContent,
+             input: row.querySelector('input[type="text"]'), err: row.querySelector(".tool-error"), auto: false };
   });
   function refresh() {
     var r = sum(rows.map(function (x) {
       return { name: x.name, on: x.box.checked, lo: x.lo, hi: x.hi, text: x.input.value };
     }));
     rows.forEach(function (x) {
-      x.li.classList.toggle("off", !x.box.checked);
+      var v = parse(x.input.value);
+      x.note.textContent = v === null || isNaN(v) ? x.usual : N.yen(v, v, false);     // 入れた金額を、上のボタンにも出す
       var ng = r.bad.indexOf(x.name) >= 0;
       x.input.setAttribute("aria-invalid", ng ? "true" : "false");
       x.err.textContent = ng ? N.NG : "";

@@ -1,6 +1,12 @@
 // 読みものの動き:印を端末の中に残す/1つあたりの計算。どちらも外には送らない
 (function () {
   "use strict";
+  // --- トップの「入学までの流れ」:今の月の所に印(5〜9月は出さない)---
+  var month = String(new Date().getMonth() + 1);
+  document.querySelectorAll("#flow li").forEach(function (li) {
+    if (li.dataset.m.split(",").indexOf(month) >= 0) li.className = "now";
+  });
+
   var guide = document.querySelector("[data-guide]");
   if (!guide) return;
 

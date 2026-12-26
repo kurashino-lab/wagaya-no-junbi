@@ -3,11 +3,12 @@
 # 守ること:「百ます計算」は小学館の登録商標(登録4726425・5093861。12/24にJ-PlatPatで確認)。名前にも画面にも「百ます」「100ます」を出さない
 #   わり算・筆算・文章題・しんだん・考え方・学年別の一覧は出さない(こつこつプリントと重ねない)
 #   こつこつへの案内は道具の下に1か所だけ。つなぐ先は無料のページ。印刷する紙と楽天リンクは入れない。成績や速さが上がるとは書かない
-publish: draft
+publish: true
 title: ます計算メーカー
 nav_name: ます計算
+door: {text: "問題を作って印刷", icon: "✖️", color: c-purple}
 description: たし算・ひき算・かけ算のます計算の表を作り、答えの紙と一緒に印刷できます。使う数を選んで、7の段と8の段だけの表も作れます。
-updated: "2026-12-24"
+updated: "2026-12-26"
 kinds:   # top は上にならぶ数。left は左にならぶ数
   - {id: add, name: たし算, sign: "+", top: [0, 9], left: [0, 9], unit: くり上がりのあるたし算, url: "https://kotsukotsu-print.pages.dev/s1-sansu/kuriagari/"}
   - {id: sub, name: ひき算, sign: "−", top: [10, 19], left: [0, 9], unit: くり下がりのあるひき算, url: "https://kotsukotsu-print.pages.dev/s1-sansu/kurisagari/"}

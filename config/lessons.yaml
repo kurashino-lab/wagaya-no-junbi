@@ -2,13 +2,14 @@
 # publish: draft = 確認用(--preview)にだけ出す。公開のOKが出たら true にする
 # 月謝の目安:記事に書いてある金額だけ(12/24に本文を開いて確認)。幅は build が「低い所〜高い所」で作る
 # 守ること:調査の平均のように書かない/「平均」「ふつう」「これで足ります」と書かない/教室の名前を出さない
-publish: draft
+publish: true
 title: 習い事の総額シミュレーター
 nav_name: 習い事の総額
+door: {text: "続けるといくら?", icon: "🎹", color: c-blue}
 description: 習い事の月謝に、発表会・道具・交通費などを足して、1か月・1年・続けた年数の合計を出します。兄弟の分もまとめて計算できます。
-updated: "2026-12-24"
+updated: "2026-12-26"
 articles:
-  rakuten: {text: 楽天 Mama's Life の記事(2022年3月), url: "https://event.rakuten.co.jp/family/story/article/2022/elementary-school-lessons/"}
+  rakuten: {text: 楽天 Mama's Life の記事(2022年3月)}   # 楽天のページへは、リンクを付けず名前だけ書く
   dime: {text: DIME の記事(2025年7月), url: "https://dime.jp/genre/1997902/"}
   allabout: {text: All About の記事(2019年3月。税別), url: "https://allabout.co.jp/gm/gc/10760/"}
 lessons:   # 月謝 [低い, 高い]。週1回と書いてあるのは DIME の全部と All About の水泳だけ。楽天のピアノは「音楽教室」の金額

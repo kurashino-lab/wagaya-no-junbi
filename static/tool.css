@@ -104,3 +104,79 @@
   .tool-total p { font-size:12px; }
 }
 @media print { .tool-about li:has(a) { margin:2px 0; } .tool .checklist .row-top label { min-height:0; } .cost-sub:has(.entry-link, .link-slot) { margin-top:0; } }
+
+/* ---- タップで選ぶ形(太い枠・大きいボタン)---- */
+.step { display:flex; align-items:center; gap:8px; }
+.step i { flex:none; width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:var(--c); color:#fff; font-style:normal; font-size:17px; }
+.tiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.tile { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:104px; padding:8px 4px; background:#fff; border:3px solid var(--line); border-radius:14px; text-align:center; cursor:pointer; }
+.tile input { position:absolute; opacity:0; width:100%; height:100%; margin:0; inset:0; cursor:pointer; }
+.tile i { font-style:normal; font-size:30px; line-height:1.25; }
+.tile i img { display:block; width:38px; height:38px; }
+.tile span { font-size:13.5px; font-weight:900; line-height:1.35; }
+.tile small { font-size:11.5px; font-weight:700; color:var(--muted); line-height:1.35; }
+.tile:has(input:checked) { border-color:var(--c); background:color-mix(in srgb, var(--c) 9%, #fff); }
+.tile:has(input:checked)::after { content:"✓"; position:absolute; right:4px; top:4px; width:22px; height:22px; border-radius:50%; background:var(--c); color:#fff; font-size:14px; font-weight:900; line-height:22px; }
+.tile:not(:has(input:checked)) i { opacity:.55; }
+.tile:has(input:focus-visible), .seg label:has(input:focus-visible) { outline:3px solid #1d2433; outline-offset:2px; }
+.seg { display:flex; gap:8px; margin:0; padding:0; border:0; min-width:0; }
+.seg label { position:relative; flex:1; min-width:0; display:flex; align-items:center; justify-content:center; min-height:56px; padding:4px 2px; background:#fff; border:3px solid var(--line); border-radius:14px; text-align:center; font-size:16px; font-weight:900; line-height:1.3; cursor:pointer; }
+.seg input { position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
+.seg small { display:block; font-size:12px; }
+.seg label:has(input:checked) { background:var(--c); border-color:var(--c); color:#fff; }
+.tool-total { background:#1d2433; border:0; border-radius:16px; color:#fff; padding:10px 14px; }
+.tool-total b { font-size:24px; font-weight:900; }
+.tool-total .tool-error { color:#ffd0c4; }
+.tool-total.still { position:static; }
+.tool-total .main-sum { margin-top:4px; padding-top:4px; border-top:2px dashed #7b869a; font-size:15px; font-weight:900; }
+.tool-total:not(:has(.main-sum)) p:first-child { font-weight:900; font-size:15px; }
+.tool-total .main-sum b { font-size:26px; color:#ffd977; }
+.more { margin:14px 0; background:#fff; border:3px solid var(--line); border-radius:14px; }
+.more > summary { display:flex; align-items:center; gap:8px; min-height:48px; padding:4px 12px; font-size:15px; font-weight:900; cursor:pointer; list-style:none; }
+.more > summary::-webkit-details-marker { display:none; }
+.more > summary::before { content:"+"; flex:none; width:24px; height:24px; border-radius:50%; background:#1d2433; color:#fff; text-align:center; line-height:23px; font-size:18px; }
+.more[open] > summary::before { content:"−"; }
+.more > :not(summary), .tool .more > .guide-note { margin-left:12px; margin-right:12px; }
+.line { border-top:2px solid #e8edf3; padding:4px 0; }
+.line .buy { margin:14px 0 10px; text-align:right; }
+.tool-buttons { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0; }
+.tool-buttons button { min-height:48px; border:3px solid #1d2433; border-radius:14px; font-weight:900; font-size:15px; }
+.tool-buttons .big { flex:1 1 200px; background:var(--c); border-color:var(--c); color:#fff; font-size:17px; }
+.tool-buttons button:disabled { opacity:.45; }
+.tool-card, .hw-week { border:2px solid var(--line); border-radius:14px; }
+.hw-form > input[type="date"] { width:100%; min-height:54px; border:3px solid #1d2433; border-radius:14px; font-size:20px; font-weight:900; text-align:center; }
+.hw-row { display:grid; grid-template-columns:minmax(0, 1fr) 44px 58px 44px auto 44px; gap:6px; align-items:center; margin:8px 0; padding:8px; background:#fff; border:2px solid var(--line); border-radius:14px; }
+.hw-row input, .hw-row select, .hw-row button { width:100%; }
+.hw-row [data-f="amount"] { text-align:center; font-weight:900; font-size:18px; }
+.hw-row [data-f="name"] { font-weight:900; }
+.hw-row [data-f="name"][readonly] { border-color:transparent; background:transparent; }
+.hw-row button { min-height:42px; border:2px solid #1d2433; border-radius:12px; font-weight:900; }
+.hw-row [data-remove] { border-color:var(--line); }
+.hw-row p:empty { display:none; }
+.hw-row.daily [data-step], .hw-row.daily [data-f="amount"] { display:none; }
+.hw-row.daily [data-f="unit"] { grid-column:2 / 6; }
+.hw-row[data-kind] [data-f="unit"] { appearance:none; border-color:transparent; background:transparent; color:var(--fg); opacity:1; padding:6px 0; pointer-events:none; }
+@media (max-width:480px) {
+  .hw-row { grid-template-columns:44px 58px 44px minmax(0, 1fr) 44px; }
+  .hw-row [data-f="name"] { grid-column:1 / -1; }
+  .hw-row.daily [data-f="unit"] { grid-column:1 / 5; }
+}
+.hw-plan { border:3px solid #1d2433; }
+.hw-plan tr.work td:first-child { font-weight:900; }
+.ms-sheet { overflow-wrap:anywhere; }
+@media screen and (max-width:480px) { .tool-total.still b { font-size:19px; } .tool-total.still .main-sum b { font-size:20px; } .tool-total.still p { gap:0 6px; } }
+@media (max-width:350px) { .ms-nums { gap:4px 6px; } .hw-week { padding-left:8px; padding-right:8px; } .tile { min-height:98px; } .tile span { font-size:12.5px; } .seg label { font-size:14px; } }
+@media print {
+  .tool-total, .tool-total .main-sum b, .tool-total .tool-error { background:#fff; color:#000; }
+  .tool-total { border:2px solid #000; }
+  .step, .tool-buttons { display:none; }
+  .hw-plan td div { display:inline-block; margin-right:16px; }     /* 2週間の表が1枚に入るように、横に並べる */
+  .tool:has(.ms-table) .hero { display:none; }
+  .tile { min-height:0; padding:4px; border-width:1px; break-inside:avoid; }
+  .tile:not(:has(input:checked)), .tile::after, .tile-group:not(:has(input:checked)), #ls-years, [data-cost] .more { display:none !important; }
+  .tile i { font-size:18px; opacity:1 !important; }
+  .tile i img { width:22px; height:22px; }
+  .tool-about h2 + * { break-before:avoid; }
+  .more { border:0; }
+  .more > summary { display:none; }
+}

@@ -44,9 +44,24 @@ class PagesTest(unittest.TestCase):
             js = (ROOT / f"static/{n}.js").read_text("utf-8")
             self.assertNotRegex(js, r"localStorage|sessionStorage|cookie|fetch|XMLHttp|sendBeacon|innerHTML", n)
 
+    def test_characters_on_every_page(self):
+        """全ページに2匹の掛け合いが出て、絵のファイルがある。題は h1 が1つ"""
+        with tempfile.TemporaryDirectory() as tmp:
+            for preview in (False, True):
+                out = Path(tmp) / str(preview)
+                build_guides(out, preview=preview)
+                pages = sorted(out.rglob("*.html"))
+                self.assertGreaterEqual(len(pages), 6)
+                for p in pages:
+                    html = p.read_text("utf-8")
+                    self.assertEqual(html.count("<h1"), 1, p)
+                    self.assertEqual((html.count('class="say boke"'), html.count('class="say tsukkomi"')), (1, 1), p)
+                    for src in re.findall(r'<img src="[./]*(static/[^"]+)"', html):
+                        self.assertTrue((out / src).exists(), src)
+
     def test_fee_ranges(self):
         got = {m[0]: (int(m[1]), int(m[2]), bool(m[3])) for m in
-               re.findall(r'<option value="([^"]+)" data-lo="(\d+)" data-hi="(\d+)"( data-single)?>', self.pages["lessons"])}
+               re.findall(r'<input type="checkbox" value="([^"]+)" data-lo="(\d+)" data-hi="(\d+)"( data-single)?>', self.pages["lessons"])}
         self.assertEqual(got, {
             "水泳": (4000, 10000, False), "体操": (4000, 10000, False), "サッカー": (2000, 7000, False), "ダンス": (8000, 8000, True),
             "空手・剣道": (5000, 7000, True), "ピアノ": (5000, 12000, False), "英会話": (6000, 10000, False),

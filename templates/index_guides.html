@@ -1,10 +1,27 @@
 {% extends "base.html" %}
+{% from "_talk.html" import talk with context %}
 {% block main %}
 <section class="guide">
-  <h1 class="top-title">小学生の準備と買い物</h1>
-  <nav class="doors" aria-label="入口">
-    {% for d in doors %}<a href="{{ d.href }}"><b>{{ d.name }}</b><span>{{ d.text }}</span></a>
+  {{ talk("top", "小学生の準備と買い物") }}
+  <h2>準備のリスト</h2>
+  <nav class="cards" aria-label="準備のリスト">
+    {% for d in doors %}<a class="card {{ d.color }}" href="{{ d.href }}"><span class="ic" aria-hidden="true">{{ d.icon }}</span><b>{{ d.name }}</b><span>{{ d.text }}</span></a>
     {% endfor %}
   </nav>
+  <h2>入学までの流れ</h2>
+  <ol class="flow" id="flow">
+    <li data-m="10,11,12,1"><i aria-hidden="true">🎒</i><b>1月まで</b>ランドセル<br>など</li>
+    <li data-m="2"><i aria-hidden="true">🏫</i><b>1〜2月</b>学校の<br>説明会</li>
+    <li data-m="3"><i aria-hidden="true">👟</i><b>2〜3月</b>決まった物を<br>買う</li>
+    <li data-m="4"><i aria-hidden="true">🌸</i><b>4月</b>入学式</li>
+  </ol>
+  <h2>べんりな道具</h2>
+  <nav class="cards" aria-label="べんりな道具">
+    {% for x in tools %}<a class="card {{ x.color }}" href="./{{ x.slug }}/"><span class="ic" aria-hidden="true">{{ x.icon }}</span><b>{{ x.name }}</b><span>{{ x.text }}</span></a>
+    {% endfor %}
+    <a class="card wide c-navy" href="calc/"><span class="ic" aria-hidden="true">⚖️</span><b>1つあたり計算</b><span>どちらが安いか比べる</span></a>
+  </nav>
+  <p class="guide-note">どれも無料・登録なしで使えます。入れた数字は、保存も送信もしません。</p>
 </section>
 {% endblock %}
+{% block script %}<script src="{{ root }}static/guide.js" defer></script>{% endblock %}

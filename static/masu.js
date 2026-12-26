@@ -27,7 +27,7 @@
   var root = document.querySelector("[data-masu]");
   if (!root) return;
   var $ = function (id) { return document.getElementById(id); };
-  function kind() { return $("ms-kind").selectedOptions[0]; }
+  function kind() { return $("ms-kind").querySelector("input:checked"); }
   function numbers(box, range) {
     if (box.dataset.range === range) return;            // 数の範囲が同じなら、選んだ印を残す
     box.dataset.range = range;
@@ -56,7 +56,7 @@
     });
   }
   function refresh() {
-    var k = kind(), size = $("ms-size").value.split(",").map(Number), lefts = chosen("ms-left"), tops = chosen("ms-top");
+    var k = kind(), size = $("ms-size").querySelector("input:checked").value.split(",").map(Number), lefts = chosen("ms-left"), tops = chosen("ms-top");
     var ok = lefts.length && tops.length;
     root.querySelectorAll(".ms-all").forEach(function (b) {
       var all = !$(b.dataset.for).querySelector("input:not(:checked)");
@@ -70,7 +70,7 @@
     $("ms-print").disabled = $("ms-again").disabled = !ok;
     if (!ok) return;
     var m = make(k.value, lefts, tops, size[0], size[1], Math.random);
-    var name = "ます計算 " + k.textContent + " " + size[0] * size[1] + "問";
+    var name = "ます計算 " + k.dataset.name + " " + size[0] * size[1] + "問";
     $("ms-title").textContent = name;
     $("ms-title-a").textContent = name + "(答え)";
     root.querySelectorAll(".ms-rule").forEach(function (p) { p.textContent = k.value === "sub" ? "上の数 − 左の数" : "左の数 " + k.dataset.sign + " 上の数"; });

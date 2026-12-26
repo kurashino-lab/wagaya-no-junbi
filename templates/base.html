@@ -7,7 +7,9 @@
 <meta name="description" content="{{ (g.description if g is defined and g.description) or page_description or site.description }}">
 {% if sample or preview %}<meta name="robots" content="noindex">{% endif %}
 <link rel="stylesheet" href="{{ root }}static/style.css">
-{% block head %}{% endblock %}
+{% if guides_only %}<link rel="stylesheet" href="{{ root }}static/look.css">
+<link rel="icon" href="{{ root }}static/chara/risu.svg" type="image/svg+xml">
+{% endif %}{% block head %}{% endblock %}
 </head>
 <body>
 <div class="pr-bar" role="note"><span class="pr-badge">PR</span>{{ site.pr_text }}</div>

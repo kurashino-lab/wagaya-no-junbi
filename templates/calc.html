@@ -1,9 +1,11 @@
 {% extends "base.html" %}
+{% from "_talk.html" import talk with context %}
 {% block main %}
 <article class="guide short" data-guide="calc">
-  <h1>1つあたり計算</h1>
+  {{ talk("calc", "1つあたり計算") }}
   <p class="lead">値段と数を入れると、どちらが1つあたり安いか分かります。送料がなければ空のままで。</p>
-{% include "_calc.html" %}
+<noscript><p class="guide-note">計算するには、ブラウザの JavaScript を使える設定にしてください。</p></noscript>
+  {% include "_calc.html" %}
   <p class="guide-note">計算は(値段+送料)÷ 数です。数には、鉛筆なら本数、シールなら枚数を入れます。入れた数字は保存も送信もしません。</p>
 </article>
 {% endblock %}

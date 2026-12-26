@@ -2,11 +2,12 @@
 # publish: draft = 確認用(--preview)にだけ出す。公開のOKが出たら true にする
 # 値段はここに書かない。config/guides/nyugaku.yaml の price を読む(2つのページで金額をずらさないため)
 # 守ること:値段は目安と書く/「平均的な家庭は」「これで足ります」と書かない/出典を付ける
-publish: draft
+publish: true
 title: 入学準備の費用シミュレーター
 nav_name: 費用シミュレーター
+door: {text: "全部でいくら?", icon: "💰", color: c-red}
 description: 小学校の入学準備で買う物に印を付けると、これから買う分の合計が出ます。金額は自分で直せます。値段の目安の出典つき。
-updated: "2026-12-24"
+updated: "2026-12-26"
 unchecked: [ハンカチ・ティッシュ, 防犯ブザー]   # 最初は印を付けない(家にある・学校で配ることがある)
 extra:
   - {name: そのほか, price_text: 入学式の服・机など, checked: false}

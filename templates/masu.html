@@ -1,21 +1,26 @@
 {% extends "base.html" %}
+{% from "_talk.html" import talk with context %}
 {% block head %}<link rel="stylesheet" href="{{ root }}static/tool.css">
 {% endblock %}
 {% block main %}
-<article class="guide short tool" data-masu>
-  <h1>{{ c.title }}</h1>
-  <p class="lead">計算と数を選ぶと、ます計算の表ができます。答えの紙も一緒に印刷できます。</p>
+<article class="guide short tool c-purple" data-masu>
+  {{ talk("masu", c.title) }}
   <noscript><p class="guide-note">表を作るには、ブラウザの JavaScript を使える設定にしてください。</p></noscript>
   <div class="ms-form">
-    <label class="tool-line"><span>計算</span> <select id="ms-kind">{% for k in c.kinds %}<option value="{{ k.id }}" data-sign="{{ k.sign }}" data-top="{{ k.top | join(",") }}" data-left="{{ k.left | join(",") }}">{{ k.name }}</option>{% endfor %}</select></label>
-    <label class="tool-line"><span>表の大きさ</span> <select id="ms-size">{% for r, n in c.sizes %}<option value="{{ r }},{{ n }}"{% if loop.last %} selected{% endif %}>{{ r }}×{{ n }}({{ r * n }}問)</option>{% endfor %}</select></label>
+  <h2 class="step"><i>1</i>計算をえらぶ</h2>
+    <fieldset class="seg" id="ms-kind"><legend class="visually-hidden">計算</legend>{% for k in c.kinds %}<label><input type="radio" name="ms-kind" value="{{ k.id }}"{% if loop.first %} checked{% endif %} data-name="{{ k.name }}" data-sign="{{ k.sign }}" data-top="{{ k.top | join(",") }}" data-left="{{ k.left | join(",") }}"><span>{{ k.sign }} {{ k.name }}</span></label>{% endfor %}</fieldset>
+  <h2 class="step"><i>2</i>問題の数をえらぶ</h2>
+    <fieldset class="seg" id="ms-size"><legend class="visually-hidden">問題の数</legend>{% for r, n in c.sizes %}<label><input type="radio" name="ms-size" value="{{ r }},{{ n }}"{% if loop.last %} checked{% endif %}><span>{{ r * n }}問<small>{{ r }}×{{ n }}</small></span></label>{% endfor %}</fieldset>
+    <details class="more"><summary>使う数をえらぶ(7の段だけ、など)</summary>
     <fieldset class="hw-week"><legend id="ms-left-name">左の数</legend><div id="ms-left" class="ms-nums"></div><button type="button" class="ms-all" data-for="ms-left"></button></fieldset>
     <fieldset class="hw-week"><legend>上の数</legend><div id="ms-top" class="ms-nums"></div><button type="button" class="ms-all" data-for="ms-top"></button></fieldset>
     <p id="ms-hint" class="guide-note"></p>
+    </details>
     <p id="ms-repeat" class="guide-note" aria-live="polite"></p>
     <p id="ms-error" class="tool-error" aria-live="polite"></p>
   </div>
-  <p class="tool-buttons"><button type="button" id="ms-print">印刷する(問題と答え)</button> <button type="button" id="ms-again">数をならべかえる</button></p>
+  <h2 class="step"><i>3</i>印刷する</h2>
+  <p class="tool-buttons"><button type="button" id="ms-print" class="big">印刷する(問題と答え)</button> <button type="button" id="ms-again">数をならべかえる</button></p>
   <div id="ms-sheets">
     <section class="ms-sheet">
       <h2 id="ms-title"></h2>

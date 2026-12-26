@@ -1,0 +1,13 @@
+{# 2匹の掛け合い。title は h1(吹き出しの上の札)。絵は飾りなので読み上げない #}
+{% macro talk(key, title) %}
+{% if chara %}
+<div class="hero">
+  <h1 class="tag">{{ title }}</h1>
+  <div class="say boke"><img src="{{ root }}static/chara/hari.svg" width="84" height="84" alt=""><p><span class="who">のせはり</span>{% for w in chara.talk[key].boke.split(" ") %}<span class="nb">{{ w }}</span> {% endfor %}</p></div>
+  <div class="say tsukkomi"><p><span class="who">チェックリス</span>{% for w in chara.talk[key].tsukkomi.split(" ") %}<span class="nb">{{ w }}</span> {% endfor %}</p><img src="{{ root }}static/chara/risu_tsukkomi.svg" width="92" height="84" alt=""></div>
+</div>
+{% else %}<h1>{{ title }}</h1>
+{% endif %}
+{% endmacro %}
+{# 品目の絵:絵文字か、自作の絵(英字の名前) #}
+{% macro icon(name) %}{% set i = chara.icons[name] %}{% if i and i.isascii() %}<img src="{{ root }}static/chara/{{ i }}.svg" width="28" height="28" alt="">{% else %}{{ i }}{% endif %}{% endmacro %}

@@ -390,10 +390,11 @@ class GuidesOnlyTest(unittest.TestCase):
 
     def test_pages(self):
         self.assertEqual(set(self.pages), {"index.html", "about/index.html",
-                                           "guides/nyugaku/index.html", "guides/shinkyu/index.html", "calc/index.html", "404.html"})
-        top = self.pages["index.html"]        # 入口は3つだけ
+                                           "guides/nyugaku/index.html", "guides/shinkyu/index.html", "calc/index.html", "404.html",
+                                           "cost/index.html", "lessons/index.html", "homework/index.html", "masu/index.html"})
+        top = self.pages["index.html"]        # 入口は、リスト2つ・道具4つ・1つあたり計算
         main = top[top.find("<main>"):top.find("</main>")]
-        self.assertEqual(re.findall(r'href="([^"]+)"', main), ["guides/nyugaku/", "guides/shinkyu/", "calc/"])
+        self.assertEqual(re.findall(r'href="([^"]+)"', main), ["guides/nyugaku/", "guides/shinkyu/", "./cost/", "./lessons/", "./homework/", "./masu/", "calc/"])
         self.assertEqual(self.pages["calc/index.html"].count("data-calc="), 2)
 
     def test_no_ranking_or_api_text(self):
@@ -401,7 +402,7 @@ class GuidesOnlyTest(unittest.TestCase):
             with self.subTest(page=path):
                 self.assertNotRegex(html, r"items/|zaitaku|在宅|取得日時|Rakuten Developers|ウェブサービス|API|実質|ランキング|見本ページ|noindex")
                 self.assertNotRegex(html, r"最安|お得|おすすめ|必ず|娘|CEO|COO")
-                if "guides/" not in path:           # 値段の目安を載せるのは読みものだけ
+                if not path.startswith(("guides/", "cost/", "lessons/")):     # 値段の目安を載せるのは、読みものと、費用・習い事の道具だけ
                     self.assertNotRegex(html, r"\d[\d,]*円")
                 self.assertGreater(html.find(SITE["pr_text"]), 0)
                 self.assertLess(html.find(SITE["pr_text"]), html.find("<main>"))

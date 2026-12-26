@@ -1,10 +1,19 @@
 # 道具:宿題の日割り計画メーカー
 # publish: draft = 確認用(--preview)にだけ出す。公開のOKが出たら true にする
 # 守ること:「必ず終わる」「これで安心」と書かない。学習の効果を書かない
-publish: draft
+publish: true
 title: 宿題の日割り計画メーカー
 nav_name: 宿題の日割り
+door: {text: "1日どれだけ?", icon: "🗓️", color: c-green}
 description: 宿題の量と、始める日・終わらせたい日を入れると、1日にやる分の表ができます。休む日や予備日も決められて、印刷できます。
-updated: "2026-12-24"
-rows: 3
-examples: [計算ドリル, 漢字ドリル, 作文, 自由研究, 日記, 読書, 工作, プリント]
+updated: "2026-12-26"
+# 上のボタンで選ぶ宿題。amount は、選んだときに入る仮の数(+と−で直してもらう)
+presets:
+  - {name: 計算ドリル, icon: "🔢", unit: ページ, amount: 10}
+  - {name: 漢字ドリル, icon: "✍️", unit: ページ, amount: 10}
+  - {name: プリント, icon: "📄", unit: 枚, amount: 10}
+  - {name: 日記, icon: "📔", unit: daily}
+  - {name: 音読, icon: "📖", unit: daily}
+  - {name: 読書, icon: "📚", unit: 回, amount: 3}
+  - {name: 作文, icon: "📝", unit: 枚, amount: 3}
+  - {name: 自由研究, icon: "🔬", unit: 回, amount: 4}

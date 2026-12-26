@@ -41,12 +41,13 @@ class CostPageTest(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def test_draft_only_in_preview(self):
-        self.assertFalse((self.pub / "cost").exists())
-        for p in self.pub.rglob("*"):
-            self.assertNotRegex(p.name, r"cost|lessons|homework|masu|tool")
-            if p.is_file():
-                self.assertNotRegex(p.read_text("utf-8"), r"シミュレーター|計画メーカー|ます計算|kotsukotsu|cost|lessons|homework|masu", p.name)
+    def test_public_pages(self):
+        """公開用にも道具4つが出る。確認用の印や、リンクの場所は混ざらない"""
+        top = (self.pub / "index.html").read_text("utf-8")
+        for n in ("cost", "lessons", "homework", "masu"):
+            html = (self.pub / n / "index.html").read_text("utf-8")
+            self.assertNotRegex(html, r"確認用|noindex|link-slot|店で値段を見る" if n != "cost" or "entry-link" not in html else r"確認用|noindex|link-slot", n)
+            self.assertIn(f'href="./{n}/"', top)
         self.assertIn("noindex", self.html)
 
     def test_page(self):
@@ -75,9 +76,10 @@ class CostPageTest(unittest.TestCase):
     @unittest.skipUnless(NODE, "Node.js がない")
     def test_calc(self):
         base = []
-        for li in re.findall(r"<li data-row.*?</li>", self.main, flags=re.S):
+        on_ids = set(re.findall(r'id="(p\d+-\d+)" checked>', self.main))
+        for li in re.findall(r"<div class=\"line\" data-row[^>]*>", self.main):
             lo, hi = re.search(r'data-lo="(\d+)"', li), re.search(r'data-hi="(\d+)"', li)
-            base.append({"name": re.search(r'data-name="([^"]+)"', li)[1], "on": " checked>" in li,
+            base.append({"name": re.search(r'data-name="([^"]+)"', li)[1], "on": re.search(r'data-for="([^"]+)"', li)[1] in on_ids,
                          "lo": int(lo[1]) if lo else None, "hi": int(hi[1]) if hi else None, "text": ""})
 
         def case(only=None, on=(), off=(), **text):

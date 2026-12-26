@@ -2,13 +2,14 @@
 
 全ページを1ファイルに入れ、リンクは中で切り替える。公開には使わない。
 """
+import base64
 import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTE = "確認用。点線の枠は、あとで楽天のリンクになります。戻るときは「わが家のじゅんび」を押します。リメイクと道具(費用・習い事・宿題・ます計算)は、下の<span class=\"nobr\">「ページ一覧」</span>から開きます。"
+NOTE = "確認用。点線の枠は、あとで楽天のリンクになります。戻るときは「わが家のじゅんび」を押します。"
 DESC = "わが家のじゅんびの確認用プレビュー。入学準備・進級準備・1つあたり計算の3つの入口があるトップと、リメイクを含む各ページを見られる。点線の枠は、あとで商品リンクを入れる場所。"
 
 
@@ -20,6 +21,9 @@ def page(html: str) -> str:
     body = html[html.index(">", html.index("<body")) + 1:html.index("</body>")]
     body = re.sub(r"<script.*?</script>", "", body, flags=re.S)
     body = re.sub(r'(<div class="sample-bar" role="note">).*?(</div>)', lambda m: m[1] + NOTE + m[2], body, flags=re.S)
+
+    # 絵は、ファイルの中に入れる
+    body = re.sub(r'src="[./]*static/(chara/[^"]+)"', lambda m: 'src="data:image/svg+xml;base64,' + base64.b64encode((ROOT / "static" / m[1]).read_bytes()).decode() + '"', body)
 
     def link(m):
         p = re.sub(r"^(\.\.?/)+|^/", "", m[2]).rstrip("/")
@@ -40,6 +44,7 @@ def main(src: str, out: str) -> None:
                 raise SystemExit(f"{k}: 押しても動かないリンクがあります: {a}")
     data = json.dumps(pages, ensure_ascii=False).replace("</", "<\\/")
     css, js = ((ROOT / "static" / n).read_text("utf-8") for n in ("style.css", "guide.js"))
+    css += (ROOT / "static/look.css").read_text("utf-8")
     css += (ROOT / "static/tool.css").read_text("utf-8")
     js += "".join("\n" + (ROOT / "static" / f"{n}.js").read_text("utf-8") for n in ("cost", "lessons", "homework", "masu"))
     common = (ROOT / "static/tool.js").read_text("utf-8")

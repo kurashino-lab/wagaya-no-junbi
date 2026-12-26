@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% from "_talk.html" import talk with context %}
 {% block main %}
 <article class="guide">
-  <h1>ページが見つかりません</h1>
+  {{ talk("notfound", "ページが見つかりません") }}
   <p>アドレスが変わったか、まちがっている可能性があります。</p>
   <p><a href="{{ root }}">{{ site.name }}のトップへ</a></p>
 </article>

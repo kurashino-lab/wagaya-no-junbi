@@ -1,42 +1,53 @@
 {% extends "base.html" %}
+{% from "_talk.html" import talk with context %}
 {% block head %}<link rel="stylesheet" href="{{ root }}static/tool.css">
 {% endblock %}
 {% block main %}
-<article class="guide short tool" data-homework data-rows="{{ c.rows }}" data-examples="{{ c.examples | join("、") }}">
-  <h1>{{ c.title }}</h1>
-  <p class="lead">宿題の量と日にちを入れると、1日にやる分の表ができます。</p>
+<article class="guide short tool c-green" data-homework>
+  {{ talk("homework", c.title) }}
   <noscript><p class="guide-note">表を作るには、ブラウザの JavaScript を使える設定にしてください。</p></noscript>
   <div class="hw-form">
-    <h2>1. 日にち</h2>
-    <label class="tool-line"><span>始める日</span> <input type="date" id="hw-start"></label>
-    <label class="tool-line"><span>終わらせたい日</span> <input type="date" id="hw-end"></label>
-    <label class="tool-line"><span>予備の日<small>最後にあけておく日</small></span> <select id="hw-spare">{% for n in range(6) %}<option value="{{ n }}"{% if n == 1 %} selected{% endif %}>{{ n }}日</option>{% endfor %}</select></label>
-    <fieldset class="hw-week"><legend>毎週休む曜日</legend>{% for d in "日月火水木金土" %}<label><input type="checkbox" value="{{ loop.index0 }}"> {{ d }}</label>{% endfor %}</fieldset>
-    <label class="tool-line"><span>ほかに休む日<small>旅行・行事など</small></span> <input type="date" id="hw-off"></label>
-    <p class="tool-buttons hw-off-add"><button type="button" id="hw-off-add">この日を休みにする</button></p>
-    <p id="hw-off-warn" class="tool-error"></p>
-    <p id="hw-offs" class="hw-offs"></p>
-    <h2>2. 宿題</h2>
+  <h2 class="step"><i>1</i>いつまでに 終わらせる?</h2>
+    <input type="date" id="hw-end" aria-label="終わらせたい日">
+  <h2 class="step"><i>2</i>宿題をえらぶ</h2>
+    <div class="tiles" id="hw-kinds">
+      {% for x in c.presets %}<label class="tile"><input type="checkbox" value="{{ x.name }}" data-unit="{{ x.unit }}"{% if x.amount %} data-amount="{{ x.amount }}"{% endif %}><i aria-hidden="true">{{ x.icon }}</i><span>{{ x.name }}</span><small>{{ "毎日" if x.unit == "daily" else x.unit ~ "を入れる" }}</small></label>
+      {% endfor %}
+    </div>
+    <p class="guide-note" id="hw-count-note" hidden>数は仮です。+と−か、数字を打って直してください。</p>
     <div id="hw-rows"></div>
     <template id="hw-row">
       <div class="hw-row">
-        <input type="text" data-f="name" maxlength="20" autocomplete="off" aria-label="宿題の名前">
-        <input type="text" data-f="amount" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="量" placeholder="量">
+        <input type="text" data-f="name" maxlength="20" autocomplete="off" aria-label="宿題の名前" placeholder="宿題の名前">
+        <button type="button" data-step="-1" aria-label="へらす">−</button>
+        <input type="text" data-f="amount" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="量">
+        <button type="button" data-step="1" aria-label="ふやす">+</button>
         <select data-f="unit" aria-label="数え方">{% for u in ["ページ", "枚", "問", "回"] %}<option>{{ u }}</option>{% endfor %}<option value="daily">毎日</option></select>
         <button type="button" data-remove aria-label="この宿題を消す">×</button>
         <p class="tool-error" data-err></p>
       </div>
     </template>
-    <p class="tool-buttons"><button type="button" id="hw-add">宿題を足す</button></p>
+    <p class="tool-buttons"><button type="button" id="hw-add">ほかの宿題を足す</button></p>
+    <p class="guide-note" id="hw-max" hidden>自分で足せる宿題は10こまでです。</p>
+    <details class="more">
+      <summary>始める日・休む日を決める</summary>
+      <label class="tool-line"><span>始める日</span> <input type="date" id="hw-start"></label>
+      <label class="tool-line"><span>予備の日<small>最後にあけておく日</small></span> <select id="hw-spare">{% for n in range(6) %}<option value="{{ n }}"{% if n == 1 %} selected{% endif %}>{{ n }}日</option>{% endfor %}</select></label>
+      <fieldset class="hw-week"><legend>毎週休む曜日</legend>{% for d in "日月火水木金土" %}<label><input type="checkbox" value="{{ loop.index0 }}"> {{ d }}</label>{% endfor %}</fieldset>
+      <label class="tool-line"><span>ほかに休む日<small>旅行・行事など</small></span> <input type="date" id="hw-off"></label>
+      <p class="tool-buttons hw-off-add"><button type="button" id="hw-off-add">この日を休みにする</button></p>
+      <p id="hw-off-warn" class="tool-error"></p>
+      <p id="hw-offs" class="hw-offs"></p>
+    </details>
   </div>
-  <h2>計画</h2>
+  <h2 class="step"><i>3</i>1日にやる分</h2>
   <p id="hw-msg" class="hw-msg" aria-live="polite"></p>
   <table class="hw-plan" id="hw-plan" hidden>
     <thead><tr><th>日にち</th><th>やること(できたら□に印)</th></tr></thead>
     <tbody></tbody>
   </table>
   <p id="hw-warn" class="tool-error"><span></span><span class="hw-fix"></span></p>
-  <p class="tool-buttons"><button type="button" id="hw-print" hidden>印刷する</button></p>
+  <p class="tool-buttons"><button type="button" id="hw-print" class="big" hidden>印刷する</button></p>
   <section class="tool-about tool-how">
     <h2>分け方</h2>
     <ul>

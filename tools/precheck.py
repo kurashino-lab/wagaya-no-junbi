@@ -15,7 +15,7 @@ ME = "tools/precheck.py"
 SELF = {ME, "tests/test_render.py"}   # 探す言葉そのものが書いてあるファイル
 
 # まだ公開しないページの言葉、確認用の印
-NOT_YET = r"確認用|noindex|リンクの場所|リメイク|シミュレーター|計画メーカー|ます計算|見本"
+NOT_YET = r"確認用|noindex|リンクの場所|リメイク|見本"
 NG_WORDS = r"最安|お得|おすすめ|必ず|絶対|クリックして|今すぐ|\{\{|\{%"
 SECRET = (r"[A-Za-z]:[\\/]+Users|OneDrive|-----BEGIN|gh[pousr]_[A-Za-z0-9]{20}"
           r"|RAKUTEN_(?:APP_ID|ACCESS_KEY|AFFILIATE_ID)\s*[=:]\s*['\"]?[A-Za-z0-9][A-Za-z0-9.\-]{7,}"
