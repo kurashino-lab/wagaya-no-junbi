@@ -6,6 +6,7 @@
 {% set has_links = g.groups | map(attribute="entries") | sum(start=[]) | selectattr("rakuten_url") | list | length > 0 %}
 <article class="guide short" data-guide="{{ g.slug }}">
   {{ talk(g.slug, g.title) }}
+  {% if has_links or preview %}<p class="guide-note ad-note">「楽天市場で探す」は広告</p>{% endif %}
 {% set ns = namespace(shown=false) %}
   {% for grp in g.groups %}
   {% set check = grp.check is not defined %}
@@ -26,11 +27,11 @@
           {% else %}
           <span class="entry-name plain">{{ e.name }}</span>
           {% endif %}
-          {% if e.rakuten_url %}<a class="entry-link" href="{{ e.rakuten_url }}" rel="sponsored noopener"><span class="visually-hidden">{{ e.rakuten_item or e.link_word or e.name }}を</span>楽天市場で{{ "見る" if e.rakuten_item or e.link == "store" else "探す" }}</a>
+          {% if e.rakuten_url %}<a class="entry-link" href="{{ e.rakuten_url }}" rel="sponsored noopener" target="_blank"><span{% if not e.link_show %} class="visually-hidden"{% endif %}>{{ e.rakuten_item or e.link_word or e.name }}を</span>楽天市場で{{ "見る" if e.rakuten_item or e.link == "store" else "探す" }}</a>
           {% elif preview and e.link in ("item", "search", "store") %}<span class="link-slot">楽天市場で{{ "探す" if e.link == "search" else "見る" }}</span>{% endif %}
         </div>
         {% set facts = e.facts or [e.when, e.school, e.price] | select | list %}
-        <p class="facts{{ "" if check else " plain" }}{{ " grid" if grp.grid }}">{% if check %}<label for="c{{ gi }}-{{ loop.index }}">{% endif %}{% for f in facts %}<span>{{ f }}</span>{% endfor %}{% if check %}</label>{% endif %}</p>
+        <p class="facts{{ "" if check else " plain" }}{{ " grid" if grp.grid }}">{% if check %}<label for="c{{ gi }}-{{ loop.index }}">{% endif %}{% if not grp.grid %}<span class="fl">{% endif %}{% for f in facts %}<span>{{ f }}</span>{% endfor %}{% if not grp.grid %}</span>{% endif %}{% if check %}</label>{% endif %}</p>
       </li>
     {% endfor %}
     </ul>

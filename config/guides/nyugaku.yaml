@@ -3,34 +3,34 @@
 # 1品目1行:when(いつ買う)・school(学校の決まり)・price(値段の目安)。どれも短く、文にしない
 # price:目安を載せる。出典のある数字だけ(値段の出典は運営メモの「入学準備_リンク作業表」)
 # rakuten_url:楽天アフィリエイトの画面で作った短縮URL(作るまで null。null の行はリンクを出さない)
-# link:search=検索結果/item=商品1点(rakuten_item も書く)/none=リンクを出さない。link_word は検索に使う言葉
+# link:search=検索結果/item=商品1点(rakuten_item も書く)/none=リンクを出さない。link_word は検索に使う言葉。link_show: true=その言葉をボタンにも見せる(品目の一部だけを探すとき)
 slug: nyugaku
 layout: short
-description: 小学校の入学準備チェックリスト。いつ買うか、学校の決まりがあるか、値段の目安を、1品目1行でまとめています。
+description: いつ買うか、学校の決まりがあるかを、値段の目安つきで1品目1行にまとめています。小学校の入学準備の一覧です。
 title: 小学校の入学準備チェックリスト
 nav_name: 入学準備
-updated: "2026-12-26"
+updated: "2026-12-28"
 price_note: 値段は、2026年12月に子育て情報サイトなどの記事・業界団体の調査・楽天市場の表示を見て書いた目安です。「例」は1つの商品の値段です。品物や店で変わります。決まりや時期は学校で違うため、学校の案内を優先してください。
 groups:
   - name: 今から準備できる物
     entries:
-      - {name: ランドセル, link: search, when: まだなら早めに, school: 指定の学校もある, price: 平均 約6.2万円, rakuten_url: null}
-      - {name: 鉛筆削り, link: search, when: いつでも, school: 家で使う, price: "約1,000〜3,000円", rakuten_url: null}
+      - {name: ランドセル, link: search, when: まだなら早めに, school: 指定の学校もある, price: 平均 約6.2万円, rakuten_url: https://a.r10.to/h9ADec}
+      - {name: 鉛筆削り, link: search, when: いつでも, school: 家で使う, price: "約1,000〜3,000円", rakuten_url: https://a.r10.to/hYllZQ}
       - {name: ハンカチ・ティッシュ, link: none, when: いつでも, school: 数枚ずつ, price: 家にある物で, rakuten_url: null}
   - name: 説明会(1〜2月ごろ)のあとに買う物
     entries:
-      - {name: 上ばき, link: search, when: 2〜3月, school: 指定が多い, price: "約2,000円", rakuten_url: null}
+      - {name: 上ばき, link: search, when: 2〜3月, school: 指定が多い, price: "約2,000円", rakuten_url: https://a.r10.to/hgvJ3G}
       - {name: 体操服・紅白帽, link: none, when: 2〜3月, school: 指定が多い, price: "合わせて約5,500円", rakuten_url: null}
-      - {name: 筆箱・鉛筆・消しゴムなど, link: search, link_word: 筆箱, when: 2〜3月, school: 決まりがあることも, price: "一式 約5,000円", rakuten_url: null}
-      - {name: 手さげ・上ばき・体操服の袋, link: search, link_word: 入園入学 袋 3点セット, when: 2〜3月, school: 大きさを確認, price: "3つで約3,000円", rakuten_url: null}
-      - {name: お名前シール, link: search, when: 2月ごろ早めに, school: 書き方を確認, price: "約1,000〜2,800円", rakuten_url: null}
-      - {name: 水筒, link: search, link_word: 水筒 キッズ, when: 入学式まで, school: 学校に確認, price: "約1,800〜4,700円", rakuten_url: null}
-      - {name: 傘, link: search, link_word: 傘 キッズ, when: 入学式まで, school: 決まりがあることも, price: "例 約2,000円", rakuten_url: null}
-      - {name: レインコート, link: search, link_word: レインコート ランドセル対応, when: 入学式まで, school: 学校に確認, price: "例 約3,600円", rakuten_url: null}
+      - {name: 筆箱・鉛筆・消しゴムなど, link: search, link_word: 筆箱, link_show: true, when: 2〜3月, school: 決まりがあることも, price: "一式 約5,000円", rakuten_url: https://a.r10.to/hY2owu}
+      - {name: 手さげ・上ばき・体操服の袋, link: search, link_word: 入園入学 袋 3点セット, when: 2〜3月, school: 大きさを確認, price: "3つで約3,000円", rakuten_url: https://a.r10.to/h5e5EL}
+      - {name: お名前シール, link: search, when: 2月ごろ早めに, school: 書き方を確認, price: "約1,000〜2,800円", rakuten_url: https://a.r10.to/hYhwml}
+      - {name: 水筒, link: search, link_word: 水筒 キッズ, when: 入学式まで, school: 学校に確認, price: "約1,800〜4,700円", rakuten_url: https://a.r10.to/hYefzX}
+      - {name: 傘, link: search, link_word: 傘 キッズ, when: 入学式まで, school: 決まりがあることも, price: "例 約2,000円", rakuten_url: https://a.r10.to/hgJ0Sv}
+      - {name: レインコート, link: search, link_word: レインコート ランドセル対応, when: 入学式まで, school: 学校に確認, price: "約2,300〜3,600円", rakuten_url: https://a.r10.to/hgeouA}
   - name: 先に買わない物
     note: 学校で配ったり、まとめて注文したりすることがあります。
     entries:
       - {name: 算数セット, link: none, when: 案内を見てから, school: 配ることも, price: 値段も案内で, rakuten_url: null}
       - {name: お道具箱・クレヨン, link: none, when: 案内を見てから, school: まとめて注文が多い, price: 値段も案内で, rakuten_url: null}
       - {name: 連絡帳, link: none, when: 案内を見てから, school: まとめて注文が多い, price: 値段も案内で, rakuten_url: null}
-      - {name: 防犯ブザー, link: none, when: 案内を見てから, school: 配ることも, price: "例 約1,700円", rakuten_url: null}
+      - {name: 防犯ブザー, link: none, when: 案内を見てから, school: 配ることも, price: "約500〜1,700円", rakuten_url: null}

@@ -34,6 +34,7 @@ def assert_short_page(tc, main, n, links=0):
         cells = re.findall(r"<span>([^<]+)</span>", f)
         tc.assertIn(len(cells), (2, 3))
         tc.assertLessEqual(sum(map(len, cells)), 28)
+    tc.assertEqual(main.count('<span class="fl">'), n)   # 折り返した行の終わりに「|」を残さないための囲み(12/27)
     tc.assertNotRegex(main, r"最安|お得|おすすめ|必ず|安心|一番|使ってみ|愛用|うちの|娘")
     tc.assertIn("目安です", main)
     ids = re.findall(r'<input type="checkbox" id="([^"]+)"', main)
@@ -474,7 +475,7 @@ class GuidesOnlyTest(unittest.TestCase):
     def test_site_name(self):
         """サイト名は「わが家のじゅんび」。古い名前をどこにも残さない。値段の説明がページと合う。"""
         for path in self.out.rglob("*"):
-            if path.is_file():
+            if path.is_file() and path.suffix != ".png":
                 for old in ("単価ラボ", "そろえ方", "soroe"):
                     self.assertNotIn(old, path.read_text("utf-8"), path.name)
         for path, html in self.pages.items():
@@ -484,6 +485,30 @@ class GuidesOnlyTest(unittest.TestCase):
         self.assertIn("<title>小学校の入学準備・進級準備 | わが家のじゅんび</title>", self.pages["index.html"])   # タブと検索結果で中身が分かる
         desc = [re.search(r'name="description" content="([^"]+)"', self.pages[p])[1] for p in ("index.html", "about/index.html", "calc/index.html")]
         self.assertEqual(len(set(desc)), 3)
+
+    def test_share_tags_and_sitemap(self):
+        """リンクを送ったときの題・説明・画像と、検索に渡すページの一覧。404 と確認用には出さない。"""
+        import struct
+        site = SITE["url"]
+        locs = re.findall(r"<loc>([^<]+)</loc>", (self.out / "sitemap.xml").read_text("utf-8"))
+        want = {site + p.removesuffix("index.html") for p in self.pages if p != "404.html"}
+        self.assertEqual((len(locs), set(locs)), (len(want), want))
+        for path, html in self.pages.items():
+            if path == "404.html":
+                self.assertNotRegex(html, r"og:|canonical")
+                continue
+            url = site + path.removesuffix("index.html")
+            self.assertIn(f'<link rel="canonical" href="{url}">', html)
+            og = dict(re.findall(r'<meta property="(og:[^"]+)" content="([^"]*)">', html))
+            self.assertEqual(og["og:url"], url)
+            self.assertEqual(og["og:description"], re.search(r'name="description" content="([^"]+)"', html)[1])
+            self.assertTrue(all(og.values()), path)
+            png = (self.out / og["og:image"].removeprefix(site)).read_bytes()
+            self.assertEqual(struct.unpack(">II", png[16:24]), (int(og["og:image:width"]), int(og["og:image:height"])))
+        with tempfile.TemporaryDirectory() as t:
+            build_guides(Path(t) / "dist", preview=True)
+            self.assertFalse((Path(t) / "dist/sitemap.xml").exists())
+            self.assertNotIn("og:", (Path(t) / "dist/index.html").read_text("utf-8"))
 
     def test_analytics_tag(self):
         from unittest import mock

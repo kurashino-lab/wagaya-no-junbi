@@ -123,7 +123,10 @@ table.rank td.rank-no { text-align:center; }
 .facts span { display:inline-block; }
 .short .checklist .facts.grid { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; }
 .facts.grid span:first-child { grid-column:1 / -1; }
-.facts:not(.grid) span:not(:last-child)::after { content:"|"; color:#aaa; margin:0 6px; }
+/* 区切りの「|」は各項目の左に置き、行の先頭の分だけ左の外に出して切る(折り返した行の終わりや先頭に「|」を残さない) */
+.facts .fl { display:block; margin-left:-15px; clip-path:inset(0 0 0 15px); }
+.fl span { position:relative; padding-left:15px; }
+.fl span::before { content:"|"; position:absolute; left:5px; color:#aaa; }
 
 /* トップの3つの入口 */
 .top-title { text-align:center; margin:18px 0 14px; }
@@ -142,3 +145,4 @@ table.rank td.rank-no { text-align:center; }
 .trend .hit { fill:transparent; }
 .trend summary { cursor:pointer; font-size:13px; color:var(--accent); }
 .nobr { white-space:nowrap; }
+.pr-bar { word-break:auto-phrase; }

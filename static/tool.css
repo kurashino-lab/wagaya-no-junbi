@@ -115,6 +115,7 @@
 .tile i img { display:block; width:38px; height:38px; }
 .tile span { font-size:13.5px; font-weight:900; line-height:1.35; }
 .tile small { font-size:11.5px; font-weight:700; color:var(--muted); line-height:1.35; }
+.tile small span { font-size:inherit; font-weight:inherit; line-height:inherit; }
 .tile:has(input:checked) { border-color:var(--c); background:color-mix(in srgb, var(--c) 9%, #fff); }
 .tile:has(input:checked)::after { content:"✓"; position:absolute; right:4px; top:4px; width:22px; height:22px; border-radius:50%; background:var(--c); color:#fff; font-size:14px; font-weight:900; line-height:22px; }
 .tile:not(:has(input:checked)) i { opacity:.55; }

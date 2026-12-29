@@ -27,7 +27,7 @@
   var rows = Array.prototype.map.call(root.querySelectorAll("[data-row]"), function (row) {
     var num = function (k) { return row.dataset[k] === undefined ? null : Number(row.dataset[k]); };
     var box = document.getElementById(row.dataset.for), note = box.closest("label").querySelector("small");
-    return { name: row.dataset.name, lo: num("lo"), hi: num("hi"), box: box, note: note, usual: note.textContent,
+    return { name: row.dataset.name, lo: num("lo"), hi: num("hi"), box: box, note: note, usual: note.innerHTML,
              input: row.querySelector('input[type="text"]'), err: row.querySelector(".tool-error"), auto: false };
   });
   function refresh() {
@@ -36,7 +36,8 @@
     }));
     rows.forEach(function (x) {
       var v = parse(x.input.value);
-      x.note.textContent = v === null || isNaN(v) ? x.usual : N.yen(v, v, false);     // 入れた金額を、上のボタンにも出す
+      if (v === null || isNaN(v)) x.note.innerHTML = x.usual;     // もとの目安。折らない指定ごと戻す
+      else x.note.textContent = N.yen(v, v, false);     // 入れた金額を、上のボタンにも出す
       var ng = r.bad.indexOf(x.name) >= 0;
       x.input.setAttribute("aria-invalid", ng ? "true" : "false");
       x.err.textContent = ng ? N.NG : "";
@@ -64,4 +65,5 @@
     refresh();
   });
   refresh();
+  window.addEventListener("pageshow", refresh);      // 「戻る」で印だけが元に残っても、合計を合わせる
 })();

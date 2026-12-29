@@ -51,8 +51,8 @@ class CostPageTest(unittest.TestCase):
         self.assertIn("noindex", self.html)
 
     def test_page(self):
-        # 手計算:62,000+1,000〜3,000+2,000+5,500+5,000+3,000+1,000〜2,800+1,800〜4,700+2,000+3,600
-        self.assertIn('id="cost-sum">約86,900〜93,600円<', self.main)
+        # 手計算:62,000+1,000〜3,000+2,000+5,500+5,000+3,000+1,000〜2,800+1,800〜4,700+2,000+2,300〜3,600
+        self.assertIn('id="cost-sum">約85,600〜93,600円<', self.main)
         self.assertIn("金額が未定:算数セット、お道具箱・クレヨン、連絡帳(合計に入っていません)", self.main)
         self.assertEqual(self.main.count("data-row"), 16)
         self.assertEqual(self.main.count(" checked>"), 13)
@@ -91,17 +91,17 @@ class CostPageTest(unittest.TestCase):
                 r["text"] = text.get(r["name"], "")
             return rows
         checks = [
-            (case(), "約86,900〜93,600円"),
+            (case(), "約85,600〜93,600円"),
             (case(only=[]), "0円"),
             (case(only=["水筒"]), "約1,800〜4,700円"),
             (case(only=["上ばき"]), "約2,000円"),
-            (case(off=["ランドセル"]), "約24,900〜31,600円"),
-            (case(on=["防犯ブザー"]), "約88,600〜95,300円"),
-            (case(ランドセル="75,000"), "約99,900〜106,600円"),
-            (case(水筒="2500"), "約87,600〜91,400円"),
-            (case(算数セット="2,480"), "約89,380〜96,080円"),
-            (case(傘="0"), "約84,900〜91,600円"),
-            (case(傘="１，５００円"), "約86,400〜93,100円"),
+            (case(off=["ランドセル"]), "約23,600〜31,600円"),
+            (case(on=["防犯ブザー"]), "約86,100〜95,300円"),
+            (case(ランドセル="75,000"), "約98,600〜106,600円"),
+            (case(水筒="2500"), "約86,300〜91,400円"),
+            (case(算数セット="2,480"), "約88,080〜96,080円"),
+            (case(傘="0"), "約83,600〜91,600円"),
+            (case(傘="１，５００円"), "約85,100〜93,100円"),
             (case(only=["ランドセル", "傘"], ランドセル="65000", 傘="1980"), "66,980円"),
             (case(only=["ランドセル"], ランドセル="9999999"), "9,999,999円"),
         ]
@@ -111,8 +111,8 @@ class CostPageTest(unittest.TestCase):
         # 読み取れない金額は、目安にもどさず、合計から外して知らせる
         for bad in ("-100", "12.5", "abc", "10000000", "円"):
             got = self._run([case(傘=bad)])[0]
-            self.assertEqual((got["bad"], got["text"]), (["傘"], "約84,900〜91,600円"), bad)
-        self.assertEqual(self._run([case(傘="  ")])[0]["text"], "約86,900〜93,600円")
+            self.assertEqual((got["bad"], got["text"]), (["傘"], "約83,600〜91,600円"), bad)
+        self.assertEqual(self._run([case(傘="  ")])[0]["text"], "約85,600〜93,600円")
         self.assertEqual(self._run([case(on=["そのほか"])])[0]["unknown"][-1], "そのほか")
 
 

@@ -31,6 +31,7 @@ JST = timezone(timedelta(hours=9))
 
 SITE = {
     "name": "わが家のじゅんび",
+    "url": "https://wagaya-no-junbi.pages.dev/",
     "description": "楽天市場の日用品を、送料込み・ポイント差し引き後の「1単位あたりの実質価格」で比べるサイト",
     "pr_text": "本ページは楽天アフィリエイトを利用しています",
     "price_note": "価格は変動します。購入前に楽天市場でご確認ください",
@@ -42,7 +43,7 @@ SITE = {
     "analytics_token": None,
 }
 
-GUIDES_DESCRIPTION = "小学校の入学準備・進級準備のチェックリストと、1つあたりの値段の計算"
+GUIDES_DESCRIPTION = "小学校の入学準備・進級準備のチェックリストと、費用・習い事・宿題・ます計算の無料の道具。登録なしで使えます。"
 
 TOOLS = ("cost", "lessons", "homework", "masu")   # 道具のページ(config/<名前>.yaml、templates/<名前>.html、static/<名前>.js)
 
@@ -166,25 +167,35 @@ def build_guides(out: Path, root: Path = ROOT, preview: bool = False) -> list[di
               "chara": yaml.safe_load((root / "config/chara.yaml").read_text("utf-8")),
               "guides": [{"slug": g["slug"], "name": g.get("nav_name") or g["title"]} for g in guides]}
     _write(out / "index.html", env.get_template("index_guides.html").render(
-        **common, root="./", page_title="小学校の入学準備・進級準備", doors=TOP_DOORS))
+        **common, root="./", path="", page_title="小学校の入学準備・進級準備", doors=TOP_DOORS))
     _write(out / "about" / "index.html", env.get_template("about_guides.html").render(
-        **common, root="../", page_title="このサイトについて", page_description="このサイトの運営者、一覧と値段の目安の作り方、広告(PR)、免責事項の説明です。",
+        **common, root="../", path="about/", page_title="このサイトについて", og_title="わが家のじゅんびについて", page_description="このサイトの運営者、一覧と値段の目安の作り方、広告(PR)、免責事項の説明です。",
         has_items=any(e.get("rakuten_item") for e in entries)))
     # 404.html がないと、Cloudflare Pages は無いURLにもトップを出す
     _write(out / "404.html", env.get_template("404.html").render(**common, root="/", page_title="ページが見つかりません"))
     for g in guides:
         _write(out / "guides" / g["slug"] / "index.html", _guide_template(env, g).render(
-            **common, root="../../", page_title=g["title"], g=g))
+            **common, root="../../", path=f"guides/{g['slug']}/", page_title=g["title"], g=g))
     _write(out / "calc" / "index.html", env.get_template("calc.html").render(
-        **common, root="../", page_title="1つあたり計算", page_description="2つの商品の値段・送料・数を入れると、1つあたりの値段と差が出る計算のページです。"))
+        **common, root="../", path="calc/", page_title="1つあたり計算", page_description="2つの商品の値段・送料・数を入れると、1つあたりの値段と差が出る計算のページです。"))
     for name, c in tools.items():
         if name == "cost":
             data = cost_page(c, next(g for g in guides if g["slug"] == "nyugaku"))
         else:
             data = lessons_page(c) if name == "lessons" else {"c": c}
         _write(out / name / "index.html", env.get_template(f"{name}.html").render(
-            **common, root="../", page_title=c["title"], page_description=c["description"], **data))
+            **common, root="../", path=f"{name}/", page_title=c["title"], page_description=c["description"], **data))
+    if not preview:
+        _write_sitemap(out)
     return guides
+
+
+def _write_sitemap(out: Path) -> None:
+    """検索エンジンに渡すページの一覧。作ったページから拾うので、足し忘れが起きない(404 は入らない)。"""
+    paths = sorted(p.parent.relative_to(out).as_posix() for p in out.rglob("index.html"))
+    urls = "".join(f"  <url><loc>{SITE['url']}{'' if p == '.' else p + '/'}</loc></url>\n" for p in paths)
+    _write(out / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
+           f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
 
 
 def _guide_template(env: Environment, g: dict):

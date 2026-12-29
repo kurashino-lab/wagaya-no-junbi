@@ -16,19 +16,20 @@
     <h2>{{ grp.name }}</h2>
     <div class="tiles">
     {% for e in grp.entries %}
-      <label class="tile"><input type="checkbox" id="p{{ grp.no }}-{{ loop.index }}"{% if e.checked %} checked{% endif %}><i aria-hidden="true">{{ icon(e.name) }}</i><span>{{ e.name }}</span><small>{{ e.price_text | replace("目安 ", "") }}</small></label>
+      <label class="tile"><input type="checkbox" id="p{{ grp.no }}-{{ loop.index }}"{% if e.checked %} checked{% endif %}><i aria-hidden="true">{{ icon(e.name) }}</i><span>{{ e.name }}</span><small>{% set pt = e.price_text | replace("目安 ", "") %}{% set k = pt.find("約") %}{% if k > 0 %}{{ pt[:k] }}<span class="nobr">{{ pt[k:] }}</span>{% else %}{{ pt }}{% endif %}</small></label>
     {% endfor %}
     </div>
   </section>
   {% endfor %}
   <details class="more">
     <summary>金額が分かったら入れる{% if has_links or preview %}・店で値段を見る{% endif %}</summary>
+    {% if has_links or preview %}<p class="guide-note ad-note">「楽天市場で探す」は広告</p>{% endif %}
     {% for grp in groups %}{% for e in grp.entries %}
     {% set id = "p" ~ grp.no ~ "-" ~ loop.index %}
     <div class="line" data-row data-for="{{ id }}" data-name="{{ e.name }}"{% if e.range %} data-lo="{{ e.range[0] }}" data-hi="{{ e.range[1] }}"{% endif %}>
       <div class="tool-line"><span>{{ e.name }}<small>{{ e.price_text }}</small></span>
         <span class="tool-in"><input type="text" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="{{ e.name }}の金額" aria-describedby="{{ id }}-err" placeholder="金額"> 円</span></div>
-      {% if e.rakuten_url %}<p class="buy"><a class="entry-link" href="{{ e.rakuten_url }}" rel="sponsored noopener"><span class="visually-hidden">{{ e.link_word or e.name }}を</span>楽天市場で探す</a></p>
+      {% if e.rakuten_url %}<p class="buy"><a class="entry-link" href="{{ e.rakuten_url }}" rel="sponsored noopener" target="_blank"><span{% if not e.link_show %} class="visually-hidden"{% endif %}>{{ e.link_word or e.name }}を</span>楽天市場で探す</a></p>
       {% elif preview and e.link == "search" %}<p class="buy"><span class="link-slot">楽天市場で探す</span></p>{% endif %}
       <p class="tool-error" id="{{ id }}-err"></p>
     </div>
@@ -42,6 +43,7 @@
       <li>印を付けた物の金額を足します。買った物は、印を外してください。</li>
       <li>目安に幅がある物は、低いほうと高いほうを別々に足します。</li>
       <li>「金額が分かったら入れる」に金額を入れると、目安の代わりにその金額で計算します。もらった物は0を入れます。</li>
+      <li>防犯ブザーは学校で配ることもあるので、はじめは印を外しています。</li>
       <li>給食費や学童など、毎月かかるお金は入っていません。</li>
       <li>入れた数字は、保存も送信もしません。ページを閉じると消えます。</li>
     </ul>
@@ -49,7 +51,7 @@
     <h2>値段の目安の出どころ</h2>
     <ul>
     {% for s in c.sources %}
-      {% set text = s.text | e | replace("約6.2万円", '<span class="nobr">約6.2万円</span>' | safe) %}
+      {% set text = s.text | e | replace("約6.2万円", '<span class="nobr">約6.2万円</span>' | safe) | replace("2〜4つ", '<span class="nobr">2〜4つ</span>' | safe) %}
       <li>{{ s["items"] | join("、") }}:{% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ text }}</a>{% else %}{{ text }}{% endif %}</li>
     {% endfor %}
     </ul>
