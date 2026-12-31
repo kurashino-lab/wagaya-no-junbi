@@ -4,9 +4,10 @@
 {# check: false の組は、印を付けない一覧(値段や店の例)。facts は3つに決まらない組で使う #}
 {% set total = g.groups | rejectattr("check", "defined") | map(attribute="entries") | map("length") | sum %}
 {% set has_links = g.groups | map(attribute="entries") | sum(start=[]) | selectattr("rakuten_url") | list | length > 0 %}
+{% set has_store = g.groups | map(attribute="entries") | sum(start=[]) | selectattr("link", "equalto", "store") | list | length > 0 %}
 <article class="guide short" data-guide="{{ g.slug }}">
   {{ talk(g.slug, g.title) }}
-  {% if has_links or preview %}<p class="guide-note ad-note">「楽天市場で探す」は広告</p>{% endif %}
+  {% if has_links or preview %}<p class="guide-note ad-note">{{ "楽天市場へのリンクは広告" if has_store else "「楽天市場で探す」は広告" }}</p>{% endif %}
 {% set ns = namespace(shown=false) %}
   {% for grp in g.groups %}
   {% set check = grp.check is not defined %}
@@ -25,7 +26,7 @@
           {% if check %}
           <label><input type="checkbox" id="c{{ gi }}-{{ loop.index }}" data-name="{{ e.name }}"> {% if chara and chara.icons[e.name] %}<span class="ic" aria-hidden="true">{{ icon(e.name) }}</span>{% endif %}<span class="entry-name">{{ e.name }}</span></label>
           {% else %}
-          <span class="entry-name plain">{{ e.name }}</span>
+          <span class="entry-name plain">{% if chara and chara.icons[e.name] %}<span class="ic" aria-hidden="true">{{ icon(e.name) }}</span> {% endif %}{{ e.name }}</span>
           {% endif %}
           {% if e.rakuten_url %}<a class="entry-link" href="{{ e.rakuten_url }}" rel="sponsored noopener" target="_blank"><span{% if not e.link_show %} class="visually-hidden"{% endif %}>{{ e.rakuten_item or e.link_word or e.name }}を</span>楽天市場で{{ "見る" if e.rakuten_item or e.link == "store" else "探す" }}</a>
           {% elif preview and e.link in ("item", "search", "store") %}<span class="link-slot">楽天市場で{{ "探す" if e.link == "search" else "見る" }}</span>{% endif %}

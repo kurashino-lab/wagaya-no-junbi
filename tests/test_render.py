@@ -66,7 +66,7 @@ class RenderTest(unittest.TestCase):
 
     def test_pages_exist(self):
         slugs = ("rice", "water-2l", "laundry-detergent", "toilet-paper", "tissue", "dish-detergent")
-        self.assertEqual(set(self.pages), {"index.html", "about/index.html", "guides/nyugaku/index.html", "guides/shinkyu/index.html", "guides/zaitaku/index.html"}
+        self.assertEqual(set(self.pages), {"index.html", "about/index.html", "guides/nyuen/index.html", "guides/nyugaku/index.html", "guides/shinkyu/index.html", "guides/zaitaku/index.html"}
                          | {f"items/{s}/index.html" for s in slugs})
         self.assertTrue((self.out / "static/style.css").exists())
 
@@ -397,11 +397,11 @@ class GuidesOnlyTest(unittest.TestCase):
 
     def test_pages(self):
         self.assertEqual(set(self.pages), {"index.html", "about/index.html",
-                                           "guides/nyugaku/index.html", "guides/shinkyu/index.html", "calc/index.html", "404.html",
+                                           "guides/nyuen/index.html", "guides/nyugaku/index.html", "guides/shinkyu/index.html", "calc/index.html", "404.html",
                                            "cost/index.html", "lessons/index.html", "homework/index.html", "masu/index.html"})
-        top = self.pages["index.html"]        # 入口は、リスト2つ・道具4つ・1つあたり計算
+        top = self.pages["index.html"]        # 入口は、リスト3つ・道具4つ・1つあたり計算
         main = top[top.find("<main>"):top.find("</main>")]
-        self.assertEqual(re.findall(r'href="([^"]+)"', main), ["guides/nyugaku/", "guides/shinkyu/", "./cost/", "./lessons/", "./homework/", "./masu/", "calc/"])
+        self.assertEqual(re.findall(r'href="([^"]+)"', main), ["guides/nyuen/", "guides/nyugaku/", "guides/shinkyu/", "./cost/", "./lessons/", "./homework/", "./masu/", "calc/"])
         self.assertEqual(self.pages["calc/index.html"].count("data-calc="), 2)
 
     def test_no_ranking_or_api_text(self):
@@ -496,7 +496,7 @@ class GuidesOnlyTest(unittest.TestCase):
             self.assertRegex(html, r"<title>([^<]+ \| )?わが家のじゅんび</title>", path)
             self.assertIn("&copy; わが家のじゅんび", html)
         self.assertNotIn("値段を載せていません", self.pages["about/index.html"])
-        self.assertIn("<title>小学校の入学準備・進級準備 | わが家のじゅんび</title>", self.pages["index.html"])   # タブと検索結果で中身が分かる
+        self.assertIn("<title>入園準備・小学校の入学準備・進級準備 | わが家のじゅんび</title>", self.pages["index.html"])   # タブと検索結果で中身が分かる
         desc = [re.search(r'name="description" content="([^"]+)"', self.pages[p])[1] for p in ("index.html", "about/index.html", "calc/index.html")]
         self.assertEqual(len(set(desc)), 3)
 
@@ -553,6 +553,22 @@ class GuidesOnlyTest(unittest.TestCase):
         self.assertNotRegex(main, r"最安|お得|おすすめ|必ず|安心|一番|人気|頼んでみ|うちの|娘")
         self.assertLess(len(re.sub(r"<[^>]+>|\s", "", main)), 1150)
         self.assertTrue((self.out / "static/guide.js").exists())
+
+    def test_nyuen_guide_page(self):
+        """入園準備:1品目1行の短い形。リンクは10本そろっていて、ほかのページと同じURLを使い回さない。"""
+        html, top = self.pages["guides/nyuen/index.html"], self.pages["index.html"]
+        self.assertIn("入園・入学・進級の準備</h1>", top)
+        find = lambda p: re.findall(r'href="(https://a\.r10\.to/[^"]+)"', self.pages[f"guides/{p}/index.html"])
+        self.assertEqual(len(set(find("nyuen"))), 10)
+        self.assertFalse(set(find("nyuen")) & set(find("nyugaku") + find("shinkyu")))
+        main = html[html.find("<main>"):html.find("</main>")]
+        self.assertEqual(main.count('type="checkbox"'), 19)
+        self.assertEqual(main.count('class="entry-link"'), 10)
+        self.assertEqual(main.count('class="ic"'), 19)               # 絵の付け忘れがない
+        self.assertNotRegex(main, r"最安|お得|おすすめ|必ず|安心|平均的な|足ります|使ってみ|うちの|娘")
+        for f in re.findall(r'<span class="fl">(.+?)</span></label>', main):
+            for w in re.findall(r"<span>([^<]+)", f):
+                self.assertLessEqual(len(w), 20, w)
 
 
 if __name__ == "__main__":

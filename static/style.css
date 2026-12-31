@@ -119,10 +119,13 @@ table.rank td.rank-no { text-align:center; }
 .short .checklist .facts label { display:block; padding-left:28px; min-height:0; font-weight:400; }
 .short .checklist .facts { margin:0; font-size:13px; color:#444; }
 .short .checklist .facts.plain { margin-left:0; }
-.entry-name.plain { font-weight:600; min-height:32px; display:flex; align-items:center; }
+.entry-name.plain { font-weight:600; min-height:32px; display:flex; align-items:center; gap:8px; }
+.short .row-top:has(.plain) { flex-wrap:wrap; }
+.short .row-top:has(.plain) > :last-child:not(.plain) { margin-left:auto; }
 .facts span { display:inline-block; }
 .short .checklist .facts.grid { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; }
 .facts.grid span:first-child { grid-column:1 / -1; }
+@media (max-width:420px) { .short .checklist .facts.grid { grid-template-columns:1fr; } }
 /* 区切りの「|」は各項目の左に置き、行の先頭の分だけ左の外に出して切る(折り返した行の終わりや先頭に「|」を残さない) */
 .facts .fl { display:block; margin-left:-15px; clip-path:inset(0 0 0 15px); }
 .fl span { position:relative; padding-left:15px; }

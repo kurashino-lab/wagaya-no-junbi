@@ -16,7 +16,7 @@
     <h2>{{ grp.name }}</h2>
     <div class="tiles">
     {% for e in grp.entries %}
-      <label class="tile"><input type="checkbox" id="p{{ grp.no }}-{{ loop.index }}"{% if e.checked %} checked{% endif %}><i aria-hidden="true">{{ icon(e.name) }}</i><span>{{ e.name }}</span><small>{% set pt = e.price_text | replace("目安 ", "") %}{% set k = pt.find("約") %}{% if k > 0 %}{{ pt[:k] }}<span class="nobr">{{ pt[k:] }}</span>{% else %}{{ pt }}{% endif %}</small></label>
+      <label class="tile"><input type="checkbox" id="p{{ grp.no }}-{{ loop.index }}"{% if e.checked %} checked{% endif %}><i aria-hidden="true">{{ icon(e.name) }}</i><span>{{ e.name }}</span><small>{% set pt = e.price_text | replace("目安 ", "") %}{% set k = pt.find("約") %}{% if k > 0 %}{{ pt[:k] }}<span class="nobr">{{ pt[k:] | replace("〜", "〜</span><wbr><span class=\"nobr\">" | safe) }}</span>{% else %}{{ pt }}{% endif %}</small></label>
     {% endfor %}
     </div>
   </section>
@@ -55,7 +55,7 @@
       <li>{{ s["items"] | join("、") }}:{% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ text }}</a>{% else %}{{ text }}{% endif %}</li>
     {% endfor %}
     </ul>
-    <p class="guide-note">2026年12月に見て書いた目安です。品物や店、学校の決まりで変わります。学校の案内を優先してください。</p>
+    <p class="guide-note">2026年12月に見て書いた目安です。品物や店、学校の決まりで変わり、送料がかかることもあります。学校の案内を優先してください。</p>
     <p class="guide-note">{% if has_links or preview %}<span class="ad-note">「楽天市場で探す」などのリンクは広告です。</span>{% endif %}更新日:{{ c.updated }}</p>
   </section>
 </article>

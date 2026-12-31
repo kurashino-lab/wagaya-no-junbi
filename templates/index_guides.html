@@ -2,13 +2,13 @@
 {% from "_talk.html" import talk with context %}
 {% block main %}
 <section class="guide">
-  {{ talk("top", "小学生の準備と買い物") }}
+  {{ talk("top_nyuen" if has_nyuen else "top", top_title) }}
   <h2>準備のリスト</h2>
   <nav class="cards" aria-label="準備のリスト">
-    {% for d in doors %}<a class="card {{ d.color }}" href="{{ d.href }}"><span class="ic" aria-hidden="true">{{ d.icon }}</span><b>{{ d.name }}</b><span>{{ d.text }}</span></a>
+    {% for d in doors %}<a class="card{{ " wide" if loop.last and loop.length is odd }} {{ d.color }}" href="{{ d.href }}"><span class="ic" aria-hidden="true">{{ d.icon }}</span><b>{{ d.name }}</b><span>{{ d.text }}</span></a>
     {% endfor %}
   </nav>
-  <h2>入学までの流れ</h2>
+  <h2>{{ "小学校の入学までの流れ" if has_nyuen else "入学までの流れ" }}</h2>
   <ol class="flow" id="flow">
     <li data-m="10,11,12,1"><i aria-hidden="true">🎒</i><b>1月まで</b>ランドセル<br>など</li>
     <li data-m="2"><i aria-hidden="true">🏫</i><b>1〜2月</b>学校の<br>説明会</li>

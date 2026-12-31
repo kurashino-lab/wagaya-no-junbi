@@ -1,0 +1,43 @@
+# 読みもの:保育園・幼稚園の入園準備チェックリスト(入学準備と同じ短い形)
+# 守ること・書き方は nyugaku.yaml と同じ。1品目1行:when・school・price。どれも短く、文にしない
+# 園の決まりは言い切らない(園で違う)。「〜の園も」は、もとにした案内に1つ以上あった物だけに書く
+# 品目・枚数・値段の出典は運営メモの「入園準備_出典とリンク作業表」
+slug: nyuen
+layout: short
+description: 保育園・幼稚園の入園で使う物を、0〜2歳と3歳ごろからに分けて、枚数の例と値段の目安つきで1品目1行にまとめています。
+title: 保育園・幼稚園の入園準備チェックリスト
+nav_name: 入園準備
+updated: "2026-12-31"
+basis: 品目と枚数は、5つの市(大津市・刈谷市・鯖江市・瀬戸市・日野市)が公開している保育園・こども園などの持ち物の案内と、幼稚園の入園準備の記事2本をもとにしています。
+price_note: 値段は、2026年12月に楽天市場の表示を見て書いた目安です。品物や店で変わり、送料がかかることもあります。持ち物は園と年齢で違うため、園の案内を優先してください。
+groups:
+  - name: どの年齢でも使う物
+    entries:
+      - {name: お名前シール, link: search, when: 全部の物に名前, school: 書き方を確認, price: "約1,000〜2,800円", rakuten_url: https://a.r10.to/hY6XCH}
+      - {name: 着替え, link: none, when: 2〜3組の例が多い, school: 数は年齢で違う, price: 家にある服も, rakuten_url: null}
+      - {name: ループ付きタオル, link: search, when: 1日1〜2枚, school: 0〜1歳は使わない園も, price: "3〜6枚 約1,000〜2,000円", rakuten_url: https://a.r10.to/hPl5oX}
+      - {name: 絵本袋(手さげ), link: search, link_word: 絵本袋, when: 30×40cmの例も, school: 大きさを確認, price: "約1,000〜3,400円", rakuten_url: https://a.r10.to/hPD2K7}
+      - {name: 汚れ物を入れる袋, link: none, when: レジ袋の園も, school: 予備がいる園も, price: 家にある物も, rakuten_url: null}
+      - {name: 園に置く靴, link: none, when: 外遊び用, school: いらない園も, price: はきなれた靴も, rakuten_url: null}
+  - name: 0〜2歳で使う物
+    note: 枚数は、市の案内にあった例です。洗いかえの分も見ておきます。
+    entries:
+      - {name: 食事用エプロン, link: search, when: 1日2〜3枚, school: 形は園に確認, price: "3〜4枚 約1,300〜2,600円", rakuten_url: https://a.r10.to/h5GPcs}
+      - {name: 口ふきタオル・おしぼり, link: none, when: 1日3枚の例, school: 大きさを確認, price: 家にある物も, rakuten_url: null}
+      - {name: おむつ・おしりふき, link: none, when: 園に置く分も, school: 出し方を確認, price: ふだんの物で, rakuten_url: null}
+  - name: 3歳ごろから使う物
+    note: 0〜2歳から使う物もあります。
+    entries:
+      - {name: コップ・コップ袋, link: search, link_word: コップ袋, link_show: true, when: 割れにくい物, school: 歯ブラシを入れる園も, price: "袋 約650〜1,500円", rakuten_url: https://a.r10.to/hYo3Ch}
+      - {name: 上ばき, link: search, when: 足に合う物, school: 白・無地の園も, price: "約1,000〜3,300円", rakuten_url: https://a.r10.to/hPqtFE}
+      - {name: 通園かばん, link: search, link_word: 通園リュック, link_show: true, when: 園指定のことも, school: リュックの園も, price: "約2,000〜5,500円", rakuten_url: https://a.r10.to/hg7Xhj}
+      - {name: 弁当箱・はし, link: search, link_word: 子ども用の弁当箱, when: 弁当のある園で, school: 開けやすい物, price: "弁当箱 約1,100〜2,900円", rakuten_url: https://a.r10.to/h55Cjj}
+      - {name: 水筒, link: search, link_word: 水筒 キッズ, when: 使わない園も, school: 飲み口の形を確認, price: "約1,800〜4,700円", rakuten_url: https://a.r10.to/hYt7KR}
+  - name: 園の案内を見てから決める物
+    note: 園が用意したり、まとめて買ったりすることがあります。
+    entries:
+      - {name: 昼寝の布団・カバー, link: search, link_word: お昼寝布団, when: カバーだけの園も, school: 大きさの指定も, price: "セット 約4,000〜10,400円", rakuten_url: https://a.r10.to/h89lew}
+      - {name: 帽子, link: none, when: クラスの色の園も, school: 園指定のことも, price: 値段も案内で, rakuten_url: null}
+      - {name: 制服・体操服・スモック, link: none, when: サイズを測ってから, school: 園指定が多い, price: 値段も案内で, rakuten_url: null}
+      - {name: 連絡帳, link: none, when: 案内を見てから, school: 園で用意することも, price: 値段も案内で, rakuten_url: null}
+      - {name: はさみ・クレヨン, link: none, when: 入ってから買う園も, school: 年中からの園も, price: 値段も案内で, rakuten_url: null}

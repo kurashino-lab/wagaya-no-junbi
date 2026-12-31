@@ -7,13 +7,11 @@ title: 入学準備の費用シミュレーター
 nav_name: 費用シミュレーター
 door: {text: "全部でいくら?", icon: "💰", color: c-red}
 description: 小学校の入学準備で、もうある物の印を外すと、これから買う分の合計が出ます。金額は自分で直せます。値段の目安の出典つき。
-updated: "2026-12-28"
+updated: "2026-12-31"
 unchecked: [ハンカチ・ティッシュ, 防犯ブザー]   # 最初は印を付けない(家にある・学校で配ることがある)
 extra:
   - {name: そのほか, price_text: 入学式の服・机など, checked: false}
 sources:
   - {items: [ランドセル], text: ランドセル工業会の2026年の調査の平均 約6.2万円, url: "https://resemom.jp/release/prtimes/20260321/175600.html"}
-  - {items: [上ばき, 体操服・紅白帽, 筆箱・鉛筆・消しゴムなど, 手さげ・上ばき・体操服の袋], text: 子育て情報サイト HugKum の記事, url: "https://hugkum.sho.jp/38063"}
-  - {items: [鉛筆削り], text: 比較サイト ランク王の記事に載っていた商品の、おもな値段の幅, url: "https://rank-king.jp/article/13181"}
-  - {items: [お名前シール, 水筒, レインコート, 防犯ブザー], text: 楽天市場に出ていた商品の例(2〜4つの値段の幅)}
-  - {items: [傘], text: 楽天市場に出ていた1つの商品の値段}
+  - {items: [体操服・紅白帽, 筆箱・鉛筆・消しゴムなど], text: 子育て情報サイト HugKum の記事, url: "https://hugkum.sho.jp/38063"}
+  - {items: [鉛筆削り, 上ばき, 手さげ・上ばき・体操服の袋, お名前シール, 水筒, 傘, レインコート, 防犯ブザー], text: 楽天市場に出ていた商品の、おもな値段の幅}

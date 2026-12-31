@@ -56,7 +56,7 @@ main { max-width:600px; padding:12px 14px 24px; }
 .calc-form input { border:2px solid #9aa6b6; border-radius:10px; }
 .calc-result { padding:12px 14px; background:var(--navy); color:#fff; border-radius:14px; font-weight:900; }
 .site-footer { border-top:3px solid var(--navy); font-weight:700; }
-@media screen and (max-width:350px) {
+@media screen and (max-width:420px) {
   .short .row-top { flex-wrap:wrap; }
   .short .row-top .entry-link, .short .row-top .link-slot { margin-left:auto; }
 }

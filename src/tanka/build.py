@@ -49,6 +49,7 @@ TOOLS = ("cost", "lessons", "homework", "masu")   # 道具のページ(config/<�
 
 # 読みものだけのサイトのトップの入口(1つあたり計算と道具は、下の「べんりな道具」に出す)
 TOP_DOORS = [
+    {"href": "guides/nyuen/", "name": "入園準備", "text": "年齢ごとに使う物", "icon": "🐣", "color": "c-blue"},
     {"href": "guides/nyugaku/", "name": "入学準備", "text": "いつ・いくらで買うか", "icon": "🎒", "color": "c-orange"},
     {"href": "guides/shinkyu/", "name": "進級準備", "text": "見直す物と、買い足す物", "icon": "📚", "color": "c-green"},
 ]
@@ -149,6 +150,9 @@ def build_guides(out: Path, root: Path = ROOT, preview: bool = False) -> list[di
         if url and (kind == "none" or (kind == "item") != bool(e.get("rakuten_item")) and kind is not None):
             raise ValueError(f"{e['name']}: link: {kind} と rakuten_url / rakuten_item が合っていません")
 
+    has_nyuen = any(g["slug"] == "nyuen" for g in guides)   # 入園準備を出すときは、トップの題と説明も合わせる
+    description = GUIDES_DESCRIPTION.replace("小学校の入学準備", "入園準備・小学校の入学準備") if has_nyuen else GUIDES_DESCRIPTION
+
     _reset_out(out, root)
     env = _env(root)
     # 道具:公開のOKが出るまで(publish: draft)、確認用にだけ出す。公開用には部品のファイルも残さない
@@ -163,11 +167,13 @@ def build_guides(out: Path, root: Path = ROOT, preview: bool = False) -> list[di
     if not tools:
         for f in ("tool.js", "tool.css"):
             (out / "static" / f).unlink(missing_ok=True)
-    common = {"site": {**SITE, "description": GUIDES_DESCRIPTION}, "sample": False, "guides_only": True, "preview": preview, "nav": [], "tools": [{"slug": k, "name": c["nav_name"], **c["door"]} for k, c in tools.items()],
+    common = {"site": {**SITE, "description": description}, "sample": False, "guides_only": True, "preview": preview, "nav": [], "tools": [{"slug": k, "name": c["nav_name"], **c["door"]} for k, c in tools.items()],
               "chara": yaml.safe_load((root / "config/chara.yaml").read_text("utf-8")),
               "guides": [{"slug": g["slug"], "name": g.get("nav_name") or g["title"]} for g in guides]}
     _write(out / "index.html", env.get_template("index_guides.html").render(
-        **common, root="./", path="", page_title="小学校の入学準備・進級準備", doors=TOP_DOORS))
+        **common, root="./", path="", page_title="入園準備・小学校の入学準備・進級準備" if has_nyuen else "小学校の入学準備・進級準備",
+        has_nyuen=has_nyuen, top_title="入園・入学・進級の準備" if has_nyuen else "小学生の準備と買い物",
+        doors=[d for d in TOP_DOORS if d["href"] in {f"guides/{g['slug']}/" for g in guides}]))
     _write(out / "about" / "index.html", env.get_template("about_guides.html").render(
         **common, root="../", path="about/", page_title="このサイトについて", og_title="わが家のじゅんびについて", page_description="このサイトの運営者、一覧と値段の目安の作り方、広告(PR)、免責事項の説明です。",
         has_items=any(e.get("rakuten_item") for e in entries)))

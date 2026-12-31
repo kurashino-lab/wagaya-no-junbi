@@ -11,11 +11,11 @@ nav_name: 進級準備
 done_word: 確かめた物に印
 updated: "2026-12-31"
 basis: 学年の目安は、小学校学習指導要領(平成29年告示)と、公立小学校8校が公開している持ち物の案内をもとにしています。もとにした学校の数は、品目で違います。
-price_note: 値段は、2026年12月に通販サイトの表示や子育て情報サイトなどの記事を見て書いた目安です。品物や店で変わります。決まりや学年は学校で違うため、学校の案内を優先してください。
+price_note: 値段は、2026年12月に通販サイトの表示や子育て情報サイトなどの記事を見て書いた目安です。品物や店で変わり、送料がかかることもあります。決まりや学年は学校で違うため、学校の案内を優先してください。
 groups:
   - name: 春休みに見直す物(どの学年も)
     entries:
-      - {name: 上ばき, link: search, when: 足に合うか, school: 色が変わる学校も, price: "約2,000円", rakuten_url: https://a.r10.to/hgxnSi}
+      - {name: 上ばき, link: search, when: 足に合うか, school: 色が変わる学校も, price: "約1,000〜3,300円", rakuten_url: https://a.r10.to/hgxnSi}
       - {name: 体操服・紅白帽, link: none, when: きつくないか, school: 指定が多い, price: "合わせて約5,500円", rakuten_url: null}
       - {name: 鉛筆・赤鉛筆・消しゴム, link: search, link_word: 鉛筆, link_show: true, when: 残りの数, school: 濃さの指定も, price: "鉛筆12本 約600〜1,000円", rakuten_url: https://a.r10.to/TCZmKH}
       - {name: ノート, link: search, link_word: 学習帳, when: 残りのページ, school: マス・行の指定も, price: "1冊 約200〜250円", rakuten_url: https://a.r10.to/hPLQpR}

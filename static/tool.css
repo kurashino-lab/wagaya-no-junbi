@@ -108,7 +108,7 @@
 /* ---- タップで選ぶ形(太い枠・大きいボタン)---- */
 .step { display:flex; align-items:center; gap:8px; }
 .step i { flex:none; width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:var(--c); color:#fff; font-style:normal; font-size:17px; }
-.tiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.tiles { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
 .tile { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:104px; padding:8px 4px; background:#fff; border:3px solid var(--line); border-radius:14px; text-align:center; cursor:pointer; }
 .tile input { position:absolute; opacity:0; width:100%; height:100%; margin:0; inset:0; cursor:pointer; }
 .tile i { font-style:normal; font-size:30px; line-height:1.25; }
