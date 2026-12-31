@@ -95,6 +95,27 @@ class LessonsCalcTest(unittest.TestCase):
 
 
 @unittest.skipUnless(NODE, "Node.js がない")
+class FlowMonthTest(unittest.TestCase):
+    """トップの「入学までの流れ」:guide.js を月を変えて動かし、今の月の所だけに印が付くか見る。"""
+
+    def test_mark_moves_with_month(self):
+        html = (ROOT / "templates/index_guides.html").read_text("utf-8")
+        months = re.findall(r'<li data-m="([\d,]+)">', html)
+        code = ("const src=require('fs').readFileSync(S+'/guide.js','utf8');"
+                "console.log(JSON.stringify(q.days.map(t=>{const li=q.months.map(m=>({dataset:{m:m},className:''}));"
+                "const doc={querySelectorAll:()=>li,querySelector:()=>null};"
+                "class D extends Date{constructor(){super(t)}}"
+                "new Function('document','Date',src)(doc,D);return li.map(x=>x.className==='now')})))")
+        # 年をまたぐ日と、月の変わり目(時差で日がずれないよう、昼の12時で見る)
+        want = {"2026-12-31": 0, "2027-01-01": 0, "2027-01-31": 0, "2027-02-01": 1, "2027-03-01": 2, "2027-04-01": 3,
+                "2027-05-01": None, "2027-09-30": None, "2027-10-01": 0}
+        got = run(code, {"months": months, "days": [d + "T12:00:00" for d in want]})
+        self.assertEqual(len(months), 4)
+        for (day, i), marks in zip(want.items(), got):
+            self.assertEqual(marks, [n == i for n in range(4)], day)
+
+
+@unittest.skipUnless(NODE, "Node.js がない")
 class HomeworkPlanTest(unittest.TestCase):
     CODE = "const H=require(S+'/homework.js');console.log(JSON.stringify(q.map(x=>{const r=H.plan(x);if(r.days)r.days.forEach(d=>d.label=H.label(d.day));return r})))"
 

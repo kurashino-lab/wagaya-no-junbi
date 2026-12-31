@@ -22,6 +22,9 @@ SAMPLE = json.loads((ROOT / "samples/sample_products.json").read_text("utf-8"))
 
 # 入学準備に入れた楽天リンクの本数。設定から数える。0本(入れる前)か9本(全部)だけを許す(test_nyugaku_links)
 NYUGAKU_LINKS = len(re.findall(r"rakuten_url: https", (ROOT / "config/guides/nyugaku.yaml").read_text("utf-8")))
+# 進級準備も同じ。0本か14本(全部)だけを許す(test_shinkyu_links)
+SHINKYU_LINKS = len(re.findall(r"rakuten_url: https", (ROOT / "config/guides/shinkyu.yaml").read_text("utf-8")))
+AD_NOTE = '<p class="guide-note ad-note">「楽天市場で探す」は広告</p>'
 
 
 def assert_short_page(tc, main, n, links=0):
@@ -29,7 +32,10 @@ def assert_short_page(tc, main, n, links=0):
     tc.assertEqual(main.count('type="checkbox"'), n)
     tc.assertEqual(main.count('<p class="facts">'), n)
     tc.assertLess(len(re.sub(r"<[^>]+>|\s", "", main)), 1000)
-    tc.assertLess(len(re.sub(r"<[^>]+>|\s", "", main[:main.find('type="checkbox"')])), 60)
+    # 広告の説明は、リンクがあるページだけに要る決まりの文。一覧までの長さには数えない
+    tc.assertEqual(main.count(AD_NOTE), 1 if links else 0)
+    top = main[:main.find('type="checkbox"')].replace(AD_NOTE, "")
+    tc.assertLess(len(re.sub(r"<[^>]+>|\s", "", top)), 60)
     for f in re.findall(r'<p class="facts">(.+?)</p>', main):
         cells = re.findall(r"<span>([^<]+)</span>", f)
         tc.assertIn(len(cells), (2, 3))
@@ -304,7 +310,7 @@ class RenderTest(unittest.TestCase):
         html = self.pages["guides/shinkyu/index.html"]
         main = html[html.find("<main>"):html.find("</main>")]
         self.assertIn("<title>小学校の進級準備チェックリスト | わが家のじゅんび</title>", html)
-        assert_short_page(self, main, 17)
+        assert_short_page(self, main, 17, links=SHINKYU_LINKS)
         self.assertNotRegex(main, r"\d年生(から|で)使います")
         self.assertIn("学校の案内を優先してください", main)
         self.assertIn("小学校学習指導要領(平成29年告示)", main)      # 学年の目安の根拠
@@ -458,6 +464,14 @@ class GuidesOnlyTest(unittest.TestCase):
         urls = re.findall(r'href="(https://a\.r10\.to/[^"]+)"', self.pages["guides/nyugaku/index.html"])
         self.assertEqual((len(urls), len(set(urls))), (NYUGAKU_LINKS, NYUGAKU_LINKS))
 
+    def test_shinkyu_links(self):
+        """入れ忘れ(14本のうち一部だけ)、同じURLの重なり、入学準備と同じURLの使い回しを見つける。"""
+        self.assertIn(SHINKYU_LINKS, (0, 14))
+        find = lambda p: re.findall(r'href="(https://a\.r10\.to/[^"]+)"', self.pages[f"guides/{p}/index.html"])
+        urls = find("shinkyu")
+        self.assertEqual((len(urls), len(set(urls))), (SHINKYU_LINKS, SHINKYU_LINKS))
+        self.assertFalse(set(urls) & set(find("nyugaku")))
+
     def test_link_slots_only_in_preview(self):
         """リンクの場所の印は確認用だけ。公開するページには出ない。リンクがないうちは「リンクは広告です」も出さない。"""
         page = self.pages["guides/nyugaku/index.html"]
@@ -467,7 +481,7 @@ class GuidesOnlyTest(unittest.TestCase):
             build_guides(Path(t) / "dist", preview=True)
             pre = (Path(t) / "dist/guides/nyugaku/index.html").read_text("utf-8")
             shin = (Path(t) / "dist/guides/shinkyu/index.html").read_text("utf-8")
-        self.assertEqual(shin.count('class="link-slot"'), 14)
+        self.assertEqual(shin.count('class="link-slot"'), 14 - SHINKYU_LINKS)
         self.assertEqual(pre.count('class="link-slot"'), 9 - NYUGAKU_LINKS)
         self.assertIn("noindex", pre)
         self.assertIn("分析タグの場所", pre)
