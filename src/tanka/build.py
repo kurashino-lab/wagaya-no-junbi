@@ -193,6 +193,8 @@ def build_guides(out: Path, root: Path = ROOT, preview: bool = False) -> list[di
             **common, root="../", path=f"{name}/", page_title=c["title"], page_description=c["description"], **data))
     if not preview:
         _write_sitemap(out)
+        # 検索エンジンに、ページの一覧の場所を知らせる。どのページも、読むのを止めない
+        _write(out / "robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE['url']}sitemap.xml\n")
     return guides
 
 

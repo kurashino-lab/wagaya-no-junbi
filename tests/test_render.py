@@ -505,6 +505,8 @@ class GuidesOnlyTest(unittest.TestCase):
         import struct
         site = SITE["url"]
         locs = re.findall(r"<loc>([^<]+)</loc>", (self.out / "sitemap.xml").read_text("utf-8"))
+        self.assertEqual((self.out / "robots.txt").read_text("utf-8"),
+                         "User-agent: *\nAllow: /\n\nSitemap: https://wagaya-no-junbi.pages.dev/sitemap.xml\n")
         want = {site + p.removesuffix("index.html") for p in self.pages if p != "404.html"}
         self.assertEqual((len(locs), set(locs)), (len(want), want))
         for path, html in self.pages.items():
@@ -522,6 +524,7 @@ class GuidesOnlyTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             build_guides(Path(t) / "dist", preview=True)
             self.assertFalse((Path(t) / "dist/sitemap.xml").exists())
+            self.assertFalse((Path(t) / "dist/robots.txt").exists())
             self.assertNotIn("og:", (Path(t) / "dist/index.html").read_text("utf-8"))
 
     def test_analytics_tag(self):
