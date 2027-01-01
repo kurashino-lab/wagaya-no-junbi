@@ -293,7 +293,7 @@ class RenderTest(unittest.TestCase):
         リンクは rakuten_url があるときだけ、全ページのフッターから行ける。"""
         html = self.pages["guides/nyugaku/index.html"]
         main = html[html.find("<main>"):html.find("</main>")]
-        self.assertIn("<title>小学校の入学準備チェックリスト | わが家のじゅんび</title>", html)
+        self.assertIn("<title>小学校の入学準備はいつから?15品目のチェックリスト(2027年春) | わが家のじゅんび</title>", html)
         # 読みやすさ:説明文を置かず、1品目1行(いつ・学校の決まり・値段)。文字を増やさない
         assert_short_page(self, main, 15, links=NYUGAKU_LINKS)
         # 「先に買わない物」には買うリンクを置かない(関門2 12/24)
@@ -309,7 +309,7 @@ class RenderTest(unittest.TestCase):
         """進級の準備:入学準備と同じ短い形。学年は目安として書き、学年の早い順に並べる。"""
         html = self.pages["guides/shinkyu/index.html"]
         main = html[html.find("<main>"):html.find("</main>")]
-        self.assertIn("<title>小学校の進級準備チェックリスト | わが家のじゅんび</title>", html)
+        self.assertIn("<title>進級準備チェックリスト 春休みに見直す物(小学生) | わが家のじゅんび</title>", html)
         assert_short_page(self, main, 17, links=SHINKYU_LINKS)
         self.assertNotRegex(main, r"\d年生(から|で)使います")
         self.assertIn("学校の案内を優先してください", main)
@@ -504,6 +504,14 @@ class GuidesOnlyTest(unittest.TestCase):
         """リンクを送ったときの題・説明・画像と、検索に渡すページの一覧。404 と確認用には出さない。"""
         import struct
         site = SITE["url"]
+        # 検索用の題と説明は <title> と説明文だけに使い、見出しと、送ったときに出る題は元のまま
+        for path, title, head in (("guides/nyugaku", "小学校の入学準備はいつから?15品目のチェックリスト(2027年春)", "小学校の入学準備チェックリスト"),
+                                  ("guides/shinkyu", "進級準備チェックリスト 春休みに見直す物(小学生)", "小学校の進級準備チェックリスト"),
+                                  ("cost", "入学準備の費用はいくら?合計が出る無料シミュレーター", "入学準備の費用シミュレーター")):
+            html = self.pages[f"{path}/index.html"]
+            self.assertIn(f"<title>{title} | わが家のじゅんび</title>", html)
+            self.assertIn(f'<meta property="og:title" content="{head}">', html)
+            self.assertRegex(html, r'<meta name="description" content="[^"]*登録なしで使えます。">')
         locs = re.findall(r"<loc>([^<]+)</loc>", (self.out / "sitemap.xml").read_text("utf-8"))
         self.assertEqual((self.out / "robots.txt").read_text("utf-8"),
                          "User-agent: *\nAllow: /\n\nSitemap: https://wagaya-no-junbi.pages.dev/sitemap.xml\n")

@@ -5,6 +5,9 @@
 publish: true
 title: 入学準備の費用シミュレーター
 nav_name: 費用シミュレーター
+# search_title・search_description:検索の結果と、タブに出る題と説明。ページの中の見出しは title のまま
+search_title: 入学準備の費用はいくら?合計が出る無料シミュレーター
+search_description: 小学校の入学準備で、これから買う分の合計が出る無料の道具です。もうある物は印を外せます。金額も自分で直せます。値段の目安と出典つき。登録なしで使えます。
 door: {text: "全部でいくら?", icon: "💰", color: c-red}
 description: 小学校の入学準備で、もうある物の印を外すと、これから買う分の合計が出ます。金額は自分で直せます。値段の目安の出典つき。
 updated: "2026-12-31"

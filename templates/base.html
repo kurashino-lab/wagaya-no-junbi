@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if page_title %}{{ page_title }} | {% endif %}{{ site.name }}</title>
-{% set desc = (g.description if g is defined and g.description) or page_description or site.description %}
+{% set desc = (g.search_description or g.description if g is defined) or page_description or site.description %}
 <meta name="description" content="{{ desc }}">
 {% if guides_only and not preview and path is defined %}
 {# リンクを送ったときに出る題・説明・画像。URL は完全な形でないと読まれない #}

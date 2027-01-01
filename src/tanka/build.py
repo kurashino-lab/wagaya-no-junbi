@@ -118,7 +118,7 @@ def build(products_by_slug: dict[str, list[dict]], fetched_at: datetime, out: Pa
         outlier_ratio=_ratio_text()))
     for g in guides:
         _write(out / "guides" / g["slug"] / "index.html", _guide_template(env, g).render(
-            **common, root="../../", page_title=g["title"], g=g))
+            **common, root="../../", page_title=g.get("search_title") or g["title"], g=g))
 
     _write_unparsed(rankings, log_dir or (root / "logs"), fetched_at, sample)
     return rankings
@@ -181,7 +181,7 @@ def build_guides(out: Path, root: Path = ROOT, preview: bool = False) -> list[di
     _write(out / "404.html", env.get_template("404.html").render(**common, root="/", page_title="ページが見つかりません"))
     for g in guides:
         _write(out / "guides" / g["slug"] / "index.html", _guide_template(env, g).render(
-            **common, root="../../", path=f"guides/{g['slug']}/", page_title=g["title"], g=g))
+            **common, root="../../", path=f"guides/{g['slug']}/", page_title=g.get("search_title") or g["title"], og_title=g["title"], g=g))
     _write(out / "calc" / "index.html", env.get_template("calc.html").render(
         **common, root="../", path="calc/", page_title="1つあたり計算", page_description="2つの商品の値段・送料・数を入れると、1つあたりの値段と差が出る計算のページです。"))
     for name, c in tools.items():
@@ -190,7 +190,8 @@ def build_guides(out: Path, root: Path = ROOT, preview: bool = False) -> list[di
         else:
             data = lessons_page(c) if name == "lessons" else {"c": c}
         _write(out / name / "index.html", env.get_template(f"{name}.html").render(
-            **common, root="../", path=f"{name}/", page_title=c["title"], page_description=c["description"], **data))
+            **common, root="../", path=f"{name}/", page_title=c.get("search_title") or c["title"], og_title=c["title"],
+            page_description=c.get("search_description") or c["description"], **data))
     if not preview:
         _write_sitemap(out)
         # 検索エンジンに、ページの一覧の場所を知らせる。どのページも、読むのを止めない
