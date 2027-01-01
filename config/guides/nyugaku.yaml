@@ -3,7 +3,7 @@
 # 1品目1行:when(いつ買う)・school(学校の決まり)・price(値段の目安)。どれも短く、文にしない
 # price:目安を載せる。出典のある数字だけ(値段の出典は運営メモの「入学準備_リンク作業表」)
 # rakuten_url:楽天アフィリエイトの画面で作った短縮URL(作るまで null。null の行はリンクを出さない)
-# link:search=検索結果/item=商品1点(rakuten_item も書く)/none=リンクを出さない。link_word は検索に使う言葉。link_show: true=その言葉をボタンにも見せる(品目の一部だけを探すとき)
+# link:search=検索結果/item=商品1点(rakuten_item も書く)/none=リンクを出さない。link_word は検索に使う言葉(読み上げだけに入る)。ボタンの文は、どのページも「楽天市場で探す」だけにする
 slug: nyugaku
 # search_title・search_description:検索の結果と、タブに出る題と説明。ページの中の見出しは title のまま
 search_title: 小学校の入学準備はいつから?15品目のチェックリスト(2027年春)   # 「2027年春」は4月を過ぎたら直す
@@ -24,7 +24,7 @@ groups:
     entries:
       - {name: 上ばき, link: search, when: 2〜3月, school: 指定が多い, price: "約1,000〜3,300円", rakuten_url: https://a.r10.to/hgvJ3G}
       - {name: 体操服・紅白帽, link: none, when: 2〜3月, school: 指定が多い, price: "合わせて約5,500円", rakuten_url: null}
-      - {name: 筆箱・鉛筆・消しゴムなど, link: search, link_word: 筆箱, link_show: true, when: 2〜3月, school: 決まりがあることも, price: "一式 約5,000円", rakuten_url: https://a.r10.to/hY2owu}
+      - {name: 筆箱・鉛筆・消しゴムなど, link: search, link_word: 筆箱, when: 2〜3月, school: 決まりがあることも, price: "一式 約5,000円", rakuten_url: https://a.r10.to/hY2owu}
       - {name: 手さげ・上ばき・体操服の袋, link: search, link_word: 入園入学 袋 3点セット, when: 2〜3月, school: 大きさを確認, price: "3つで約3,300〜8,000円", rakuten_url: https://a.r10.to/h5e5EL}
       - {name: お名前シール, link: search, when: 2月ごろ早めに, school: 書き方を確認, price: "約1,000〜2,800円", rakuten_url: https://a.r10.to/hYhwml}
       - {name: 水筒, link: search, link_word: 水筒 キッズ, when: 入学式まで, school: 学校に確認, price: "約1,800〜4,700円", rakuten_url: https://a.r10.to/hYefzX}

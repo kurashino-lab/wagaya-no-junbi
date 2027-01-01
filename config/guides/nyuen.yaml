@@ -28,9 +28,9 @@ groups:
   - name: 3歳ごろから使う物
     note: 0〜2歳から使う物もあります。
     entries:
-      - {name: コップ・コップ袋, link: search, link_word: コップ袋, link_show: true, when: 割れにくい物, school: 歯ブラシを入れる園も, price: "袋 約650〜1,500円", rakuten_url: https://a.r10.to/hYo3Ch}
+      - {name: コップ・コップ袋, link: search, link_word: コップ袋, when: 割れにくい物, school: 歯ブラシを入れる園も, price: "袋 約650〜1,500円", rakuten_url: https://a.r10.to/hYo3Ch}
       - {name: 上ばき, link: search, when: 足に合う物, school: 白・無地の園も, price: "約1,000〜3,300円", rakuten_url: https://a.r10.to/hPqtFE}
-      - {name: 通園かばん, link: search, link_word: 通園リュック, link_show: true, when: 園指定のことも, school: リュックの園も, price: "約2,000〜5,500円", rakuten_url: https://a.r10.to/hg7Xhj}
+      - {name: 通園かばん, link: search, link_word: 通園リュック, when: 園指定のことも, school: リュックの園も, price: "約2,000〜5,500円", rakuten_url: https://a.r10.to/hg7Xhj}
       - {name: 弁当箱・はし, link: search, link_word: 子ども用の弁当箱, when: 弁当のある園で, school: 開けやすい物, price: "弁当箱 約1,100〜2,900円", rakuten_url: https://a.r10.to/h55Cjj}
       - {name: 水筒, link: search, link_word: 水筒 キッズ, when: 使わない園も, school: 飲み口の形を確認, price: "約1,800〜4,700円", rakuten_url: https://a.r10.to/hYt7KR}
   - name: 園の案内を見てから決める物

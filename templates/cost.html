@@ -29,7 +29,7 @@
     <div class="line" data-row data-for="{{ id }}" data-name="{{ e.name }}"{% if e.range %} data-lo="{{ e.range[0] }}" data-hi="{{ e.range[1] }}"{% endif %}>
       <div class="tool-line"><span>{{ e.name }}<small>{{ e.price_text }}</small></span>
         <span class="tool-in"><input type="text" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="{{ e.name }}の金額" aria-describedby="{{ id }}-err" placeholder="金額"> 円</span></div>
-      {% if e.rakuten_url %}<p class="buy"><a class="entry-link" href="{{ e.rakuten_url }}" rel="sponsored noopener" target="_blank"><span{% if not e.link_show %} class="visually-hidden"{% endif %}>{{ e.link_word or e.name }}を</span>楽天市場で探す</a></p>
+      {% if e.rakuten_url %}<p class="buy"><a class="entry-link" href="{{ e.rakuten_url }}" rel="sponsored noopener" target="_blank"><span class="visually-hidden">{{ e.link_word or e.name }}を</span>楽天市場で探す</a></p>
       {% elif preview and e.link == "search" %}<p class="buy"><span class="link-slot">楽天市場で探す</span></p>{% endif %}
       <p class="tool-error" id="{{ id }}-err"></p>
     </div>

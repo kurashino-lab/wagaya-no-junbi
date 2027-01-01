@@ -376,6 +376,20 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(html.count("entry-link"), 1)
         self.assertIn('rel="sponsored noopener"', html)
 
+    def test_button_words(self):
+        """楽天のボタンに見える文は、どのページも「楽天市場で探す」だけ(確認用の点線の枠も同じ)"""
+        with tempfile.TemporaryDirectory() as t:
+            for preview in (False, True):
+                out = Path(t) / str(preview)
+                build_guides(out, preview=preview)
+                seen = []
+                for p in out.rglob("*.html"):
+                    html = p.read_text("utf-8")
+                    for a in re.findall(r'<a [^>]*sponsored[^>]*>(.*?)</a>|<(?:span|p) class="link-slot">(.*?)</(?:span|p)>', html, re.S):
+                        seen.append(re.sub(r'<span class="visually-hidden">.*?</span>', "", a[0] or a[1]).strip())
+                self.assertGreater(len(seen), 30)
+                self.assertEqual(set(seen), {"楽天市場で探す"})
+
     def test_no_keys_in_output(self):
         for html in self.pages.values():
             self.assertNotRegex(html, r"(?i)applicationId|accessKey|affiliateId|RAKUTEN_")
@@ -444,7 +458,7 @@ class GuidesOnlyTest(unittest.TestCase):
             root = self._root_with(t, link="item", rakuten_url="https://a.r10.to/test", rakuten_item="架空の商品")
             build_guides(root / "dist", root)
             page = (root / "dist/guides/nyugaku/index.html").read_text("utf-8")
-            self.assertIn("架空の商品を</span>楽天市場で見る", page)
+            self.assertIn("架空の商品を</span>楽天市場で探す", page)
             self.assertIn("リンクは広告です", page)
             self.assertIn("商品の例の選び方", (root / "dist/about/index.html").read_text("utf-8"))
 

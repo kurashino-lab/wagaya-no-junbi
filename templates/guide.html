@@ -22,8 +22,8 @@
         <label><input type="checkbox" data-name="{{ e.name }}"> <span class="entry-name">{{ e.name }}</span></label>
         {% if e.check %}<p class="entry-check"><b>{{ g.check_label or "学校の案内で確かめること" }}:</b>{{ e.check }}</p>{% endif %}
         <p class="entry-point"><b>選ぶときのポイント:</b>{{ e.point }}</p>
-        {% if e.rakuten_url %}<p class="entry-link"><a href="{{ e.rakuten_url }}" rel="sponsored noopener">{% if e.rakuten_item %}楽天市場で商品を見る:{{ e.rakuten_item }}{% else %}楽天市場で「{{ e.link_word or e.name }}」を探す{% endif %}</a></p>
-        {% elif preview and e.link in ("item", "search") %}<p class="link-slot">リンクの場所:{% if e.link == "item" %}楽天市場で商品を見る:商品名(商品1点){% else %}楽天市場で「{{ e.link_word or e.name }}」を探す(検索結果){% endif %}</p>{% endif %}
+        {% if e.rakuten_url %}<p class="entry-link"><a href="{{ e.rakuten_url }}" rel="sponsored noopener"><span class="visually-hidden">{{ e.rakuten_item or e.link_word or e.name }}を</span>楽天市場で探す</a></p>
+        {% elif preview and e.link in ("item", "search") %}<p class="link-slot">楽天市場で探す</p>{% endif %}
       </li>
     {% endfor %}
     </ul>

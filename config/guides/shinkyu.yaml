@@ -20,7 +20,7 @@ groups:
     entries:
       - {name: 上ばき, link: search, when: 足に合うか, school: 色が変わる学校も, price: "約1,000〜3,300円", rakuten_url: https://a.r10.to/hgxnSi}
       - {name: 体操服・紅白帽, link: none, when: きつくないか, school: 指定が多い, price: "合わせて約5,500円", rakuten_url: null}
-      - {name: 鉛筆・赤鉛筆・消しゴム, link: search, link_word: 鉛筆, link_show: true, when: 残りの数, school: 濃さの指定も, price: "鉛筆12本 約600〜1,000円", rakuten_url: https://a.r10.to/TCZmKH}
+      - {name: 鉛筆・赤鉛筆・消しゴム, link: search, link_word: 鉛筆, when: 残りの数, school: 濃さの指定も, price: "鉛筆12本 約600〜1,000円", rakuten_url: https://a.r10.to/TCZmKH}
       - {name: ノート, link: search, link_word: 学習帳, when: 残りのページ, school: マス・行の指定も, price: "1冊 約200〜250円", rakuten_url: https://a.r10.to/hPLQpR}
       - {name: 筆箱・下敷き, link: none, when: こわれていないか, school: 形の決まりも, price: 使えればそのまま, rakuten_url: null}
       - {name: のり・クレヨンなど, link: none, when: 残りの量, school: 次も使うか確認, price: 足りない分だけ, rakuten_url: null}
