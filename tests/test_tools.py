@@ -114,6 +114,13 @@ class LessonsCalcTest(unittest.TestCase):
         self.assertEqual((got[3]["bad"], got[3]["noFee"]), ([[0, 0, "fee2"]], [[0, 0]]))
         self.assertEqual((got[0]["about"], got[5]["about"]), (True, False))      # 使わない段階の目安では「約」を付けない
 
+    def test_juku_usual(self):
+        """塾の最初の金額:えらんだ学年の1年分の平均 ÷ 12 を、百円に丸める"""
+        shou, chuu = [107, 121, 147, 201, 275, 314], [266, 277, 475]
+        got = run("const L=require(S+'/lessons.js');console.log(JSON.stringify(q.map(x=>L.usual(...x))))",
+                  [[shou, 0, 0], [shou, 0, 2], [shou, 3, 5], [shou, 0, 5], [chuu, 0, 2], [chuu, 2, 2], [[85] * 6, 0, 5]])
+        self.assertEqual(got, [8900, 10400, 21900, 16200, 28300, 39600, 7100])      # 8,917 10,417 21,944 16,181 28,278 39,583 7,083
+
     def test_page(self):
         with tempfile.TemporaryDirectory() as tmp:
             build_guides(Path(tmp), preview=True)
@@ -122,10 +129,12 @@ class LessonsCalcTest(unittest.TestCase):
         self.assertEqual(mids, {"水泳": "7000", "体操": "7000", "サッカー": "4500", "ダンス": "8000", "空手・剣道": "6000", "ピアノ": "8500",
                                 "英会話": "8000", "習字": "5000", "そろばん": "7500", "プログラミング": "9500"})
         self.assertEqual(html.count('name="ls-count"'), 4)
-        self.assertEqual(re.findall(r'data-fee="([\d-]+)" data-mid="(\d+)"', html),       # 84・193・349・381千円 ÷ 12 を千円に丸める
-                         [("0-5", "7000"), ("6-11", "16000"), ("12-14", "29000"), ("15-17", "32000")])
-        for w in ("塾代を払った家庭だけの平均", "約8万4千円", "約19万3千円", "約34万9千円", "約38万1千円", "20260116-mxt_chousa01-000039333_3.pdf"):
+        self.assertEqual(re.findall(r'data-fee="([\d-]+)" data-grades="([\d,]+)"', html),       # 令和7年度 表3 の支出者平均額(千円)
+                         [("0-5", "85,85,85,85,85,85"), ("6-11", "107,121,147,201,275,314"), ("12-14", "266,277,475"), ("15-17", "321,386,505")])
+        for w in ("塾代を払った家庭だけの平均", "小1:107,000円", "中3:475,000円", "高3:505,000円", "月 約7,100〜42,100円", "tclass3=000001252121", "令和7年度"):
             self.assertIn(w, html)
+        self.assertNotIn("令和5年度", html)
+        self.assertEqual(html.count("data-years"), 1)      # 「3年で ○円」を書く所だけ。塾の欄と同じ目印にしない
         for f, first in (("from", "小1"), ("to", "小3")):
             sel = re.search(rf'<select autocomplete="off" data-f="{f}".*?</select>', html, re.S)[0]
             self.assertEqual((sel.count("<option"), re.findall(r" selected>([^<]+)", sel)), (18, [first]))

@@ -38,11 +38,11 @@
   <template id="ls-juku">
     <div>
     {% for s in juku.stages %}
-      <div data-fee="{{ s.from }}-{{ s.to }}" data-mid="{{ s.mid }}">
-{{ field("fee%d" % loop.index, s.name, "1か月の目安 約{:,}円".format(s.mid)) }}
+      <div data-fee="{{ s.from }}-{{ s.to }}" data-grades="{{ s.years|join(",") }}">
+{{ field("fee%d" % loop.index, s.name, "<span data-hint></span>"|safe) }}
       </div>
     {% endfor %}
-      <p class="guide-note ls-note">目安は、入会金・講習・教材・交通費も入れた1年分を、12で割った金額です。目安のままなら、下の欄に講習や入会金を足すと二重になります。塾の月謝に書きかえたら、講習などは下の欄に入れてください。</p>
+      <p class="guide-note ls-note">目安は、えらんだ学年に合わせて変わります。何学年かをえらぶと、ならした金額になるので、中3や高3だけの金額より低く出ます。入会金・講習・教材・交通費も入った金額です。目安のままなら、下の欄に講習や入会金を足すと二重になります。塾の月謝に書きかえたら、講習などは下の欄に入れてください。</p>
     </div>
   </template>
   <template id="ls-card">
@@ -79,7 +79,7 @@
       <li>1か月 = 月謝 + ほかに毎月</li>
       <li>習い事1つの合計 =(1か月 × 12 + 1年にかかる分)× 年数 + 最初だけ</li>
       <li>「いつまで」は、その学年の終わりまでです。小1〜小3なら、3年で計算します。</li>
-      <li>「いちばん多いとき」は、習い事が重なって、1か月の金額がいちばん大きくなる学年です。</li>
+      <li>「いちばん多いとき」は、習い事が重なって、1か月の金額がいちばん大きくなる学年です。塾が目安のままなら、ならした金額で見ています。</li>
       <li>塾は、小学校に入る前・小学生・中学生・高校生で、べつの金額を入れられます。</li>
       <li>月謝がずっと同じとして計算します。学年や回数で変わることがあります。</li>
       <li>空の欄は、0円で計算します。</li>
@@ -93,7 +93,14 @@
       <li>{% if a.url %}<a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.text }}</a>{% else %}{{ a.text }}{% endif %}</li>
     {% endfor %}
     </ul>
-    <p class="guide-note"><b>塾は、</b>文部科学省の調査の数字です。公立の学校に通う子のうち、<b>塾代を払った家庭だけの平均</b>(1年分。{% for s in juku.stages %}{{ s.school }} 約{{ s.year // 10000 }}万{{ s.year % 10000 // 1000 }}千円{% if not loop.last %}、{% endif %}{% endfor %})を12で割り、千円の位に丸めました。入会金・講習・教材・交通費も入っています。0〜2歳も、幼稚園の金額で計算します。塾や学年で大きく変わります。</p>
+    <p class="guide-note"><b>塾は、</b>文部科学省の調査の数字です。公立の学校に通う子のうち、<b>塾代を払った家庭だけの平均</b>を学年ごとに使い、えらんだ学年の分をならして、1か月の金額にしています(百円の位に丸めます)。入会金・講習・教材・交通費も入っています。高校は全日制の数字です。小学校に入る前は、0〜2歳も、幼稚園全体の平均で計算します。塾や地域で大きく変わります。</p>
+    <details class="ls-extra"><summary>塾の、学年ごとの1年分を見る</summary>
+    <ul>
+    {% for s in juku.stages %}
+      <li>{% if loop.first %}{{ s.name }}(幼稚園):{{ "{:,}".format(s.years[0] * 1000) }}円{% else %}{% for y in s.years %}<span class="ls-nb">{{ c.grades[s.from + loop.index0] }}:{{ "{:,}".format(y * 1000) }}円</span>{% if not loop.last %}、{% endif %}{% endfor %}{% endif %}</li>
+    {% endfor %}
+    </ul>
+    </details>
     <ul>
       <li><a href="{{ juku.source.url }}" target="_blank" rel="noopener">{{ juku.source.text }}</a></li>
     </ul>

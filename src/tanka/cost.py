@@ -58,9 +58,10 @@ def lessons_page(c: dict) -> dict:
             raise ValueError(f"{x['name']}: 月謝の出どころか幅が正しくありません")
         lo, hi = min(f[0] for f in fees), max(f[1] for f in fees)
         rows.append({"name": x["name"], "lo": lo, "hi": hi, "mid": (lo + hi) // 2, "single": len(fees) == 1})
-    stages = [{**s, "mid": (s["year"] // 12 + 500) // 1000 * 1000} for s in c["juku"]["stages"]]
+    stages = c["juku"]["stages"]
     nexts = [s["from"] for s in stages[1:]] + [len(c["grades"])]
-    if stages[0]["from"] != 0 or [s["to"] + 1 for s in stages] != nexts:
-        raise ValueError("塾の段階に、すき間か重なりがあります")
-    mids = [s["mid"] for s in stages]
-    return {"c": c, "lessons": rows, "juku": {**c["juku"], "stages": stages, "lo": min(mids), "hi": max(mids)}}
+    if stages[0]["from"] != 0 or [s["to"] + 1 for s in stages] != nexts or any(len(s["years"]) != s["to"] - s["from"] + 1 for s in stages):
+        raise ValueError("塾の段階に、すき間か重なりか、学年の数のちがいがあります")
+    years = [y for s in stages for y in s["years"]]
+    lo, hi = ((y * 1000 // 12 + 50) // 100 * 100 for y in (min(years), max(years)))
+    return {"c": c, "lessons": rows, "juku": {**c["juku"], "lo": lo, "hi": hi}}

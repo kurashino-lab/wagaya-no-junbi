@@ -46,7 +46,12 @@
     });
     return r;
   }
-  if (node) { module.exports = { sum: sum }; return; }
+  // 塾の目安:えらんだ学年の1年分(千円)をならして、1か月の金額にする。百円の位に丸める
+  function usual(years, first, last) {
+    var used = years.slice(first, last + 1), all = used.reduce(function (a, b) { return a + b; }, 0);
+    return Math.round(all * 10 / 12 / used.length) * 100;
+  }
+  if (node) { module.exports = { sum: sum, usual: usual }; return; }
 
   var root = document.querySelector("[data-lessons]");
   if (!root) return;
@@ -72,9 +77,10 @@
         card.querySelector("[data-other]").hidden = true;
       }
       var fees = list(card, "[data-fee]").map(function (box) {
-        var span = box.dataset.fee.split("-").map(Number), input = box.querySelector("input"), m = box.dataset.mid || tile.dataset.mid;
-        if (m) { input.value = Number(m).toLocaleString("ja-JP"); input.dataset.guess = "1"; }
-        return { box: box, input: input, f: input.dataset.f, from: span[0], to: span[1] };
+        var span = box.dataset.fee.split("-").map(Number), input = box.querySelector("input"), m = tile.dataset.mid, years = box.dataset.grades;
+        if (m) input.value = Number(m).toLocaleString("ja-JP");
+        if (m || years) input.dataset.guess = "1";
+        return { box: box, input: input, years: years && years.split(",").map(Number), f: input.dataset.f, from: span[0], to: span[1] };
       });
       var fields = fees.map(function (x) { return x.f; }).concat(EXTRA);
       fields.forEach(function (f) {
@@ -107,6 +113,11 @@
         EXTRA.forEach(function (f) { c[f] = el(r.card, f).value; });
         c.fees = r.fees.map(function (x) {
           x.box.hidden = x.to < c.from || x.from > c.to;
+          if (x.years && !x.box.hidden) {       // まだ書きかえていない欄だけ、えらんだ学年の目安に合わせる
+            var m = usual(x.years, Math.max(c.from, x.from) - x.from, Math.min(c.to, x.to) - x.from);
+            x.box.querySelector("[data-hint]").textContent = "1か月の目安 " + N.yen(m, m, true);
+            if (x.input.dataset.guess === "1") x.input.value = m.toLocaleString("ja-JP");
+          }
           return { f: x.f, text: x.input.value, guess: x.input.dataset.guess === "1", from: x.from, to: x.to };
         });
         r.card.querySelector("legend").textContent = el(r.card, "name").value.trim() || r.tile.value;
