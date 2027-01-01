@@ -26,6 +26,24 @@
   .tool-in input::placeholder { color:transparent; }
 }
 
+/* 習い事:子どもごとの欄 */
+.ls-kid h3 { margin:14px 0 8px; font-size:17px; }
+.ls-kid [data-fees] { margin-top:12px; }
+.ls-when { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0; font-size:15px; line-height:1.35; }
+.ls-when > span { margin-right:auto; }
+.ls-when i { font-style:normal; }
+.ls-when b { flex-basis:100%; text-align:right; font-size:14px; }
+.ls-extra summary { min-height:42px; display:flex; align-items:center; gap:6px; font-size:14px; font-weight:700; cursor:pointer; list-style:none; }
+.ls-extra summary::-webkit-details-marker { display:none; }
+.ls-extra summary::before { content:"+"; font-size:18px; }
+.ls-extra[open] summary::before { content:"−"; }
+.ls-name { width:9em; min-width:0; min-height:42px; font:inherit; font-size:16px; padding:5px 7px; border:1px solid #999; border-radius:6px; }
+@media (max-width:350px) { .ls-kid .tile span { font-size:11.5px; } }
+#ls-sums:not(:has(p:not([hidden]))) + .main-sum { margin-top:0; padding-top:0; border-top:0; }
+.ls-peak { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0 10px; margin:0; font-weight:700; }
+.ls-peak small { display:block; font-size:12px; }
+.ls-peak b { margin-left:auto; font-size:19px; }
+
 /* 習い事・宿題 */
 .tool select, .tool input[type="date"], .hw-row input { min-height:42px; font:inherit; font-size:16px; padding:6px 8px; border:1px solid #999; border-radius:6px; background:#fff; color:var(--fg); }
 .tool-card, .hw-week { min-width:0; margin:0 0 12px; border:1px solid var(--line); border-radius:8px; background:#fff; padding:6px 12px 12px; }
@@ -174,10 +192,11 @@
   .hw-plan td div { display:inline-block; margin-right:16px; }     /* 2週間の表が1枚に入るように、横に並べる */
   .tool:has(.ms-table) .hero { display:none; }
   .tile { min-height:0; padding:4px; border-width:1px; break-inside:avoid; }
-  .tile:not(:has(input:checked)), .tile::after, .tile-group:not(:has(input:checked)), #ls-years, [data-cost] .more { display:none !important; }
+  .tile:not(:has(input:checked)), .tile::after, .tile-group:not(:has(input:checked)), #ls-count, #ls-who, .ls-kid .tiles, .ls-kid.off, [data-cost] .more { display:none !important; }
   .tile i { font-size:18px; opacity:1 !important; }
   .tile i img { width:22px; height:22px; }
   .tool-about h2 + * { break-before:avoid; }
   .more { border:0; }
   .more > summary { display:none; }
 }
+@media print { .ls-kid[hidden]:not(.off) { display:block; } .tool-line[data-other] { display:none; } .ls-extra summary { display:none; } }   /* 紙には、全員の分を出す */

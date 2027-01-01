@@ -1,34 +1,48 @@
-// 習い事の総額シミュレーター。計算はこの端末の中だけ。保存も送信もしない
+// 習い事の総額シミュレーター。子どもごとに、習い事・月謝・期間(学年)を入れる。計算はこの端末の中だけ。保存も送信もしない
 (function () {
   "use strict";
   var node = typeof module !== "undefined" && module.exports;
   var N = node ? require("./tool.js") : window.ToolNum;
-  var FIELDS = ["fee", "monthly", "yearly", "first"];
+  var EXTRA = ["monthly", "yearly", "first"];
 
-  // cards: {kind, lo, hi, fee, monthly, yearly, first}。lo・hi は月謝の目安(ないときは null)。選んでいないものは数えない
-  function sum(cards, years) {
-    var r = { month: [0, 0], year: [0, 0], long: [0, 0], about: false, count: 0, bad: [], noFee: 0 };
-    cards.forEach(function (c, i) {
-      var v = {};
-      FIELDS.forEach(function (f) {
-        v[f] = N.parse(c[f]);
-        if (v[f] !== null && isNaN(v[f])) { r.bad.push([i, f]); v[f] = f === "fee" ? NaN : 0; }
+  // kids: 子どもごとの習い事の配列。習い事は {fees, monthly, yearly, first, from, to}
+  // fees: 月謝の欄 {f, text, guess, from, to} の配列。ふつうは1つ。塾は学校の段階ごとに分かれ、from〜to の学年に使う
+  // guess は、月謝が最初に入れてある目安のままか(書きかえたら false)。from・to は学年の番号で、to の学年の終わりまで習う
+  function sum(kids) {
+    var r = { total: 0, about: false, count: 0, bad: [], noFee: [], kids: [] };
+    kids.forEach(function (cards, k) {
+      var kid = { total: 0, peak: 0, peakFrom: null, peakTo: null, about: false, count: cards.length, items: [] }, months = {};
+      cards.forEach(function (c, i) {
+        var v = {};
+        function num(f, text) {       // 読み取れない金額は、0円にして知らせる
+          var n = N.parse(text);
+          if (n !== null && isNaN(n)) { r.bad.push([k, i, f]); return 0; }
+          return n;
+        }
+        EXTRA.forEach(function (f) { v[f] = num(f, c[f]) || 0; });
+        var guess = false, empty = false, t = v.first;
+        c.fees.forEach(function (fee) {
+          var a = Math.max(c.from, fee.from), b = Math.min(c.to, fee.to);
+          if (a > b) return;                   // 習う期間に入らない段階の欄は、使わない
+          var n = num(fee.f, fee.text), m = (n || 0) + v.monthly;
+          if (n === null) empty = true;
+          if (fee.guess && n > 0) guess = true;
+          for (var g = a; g <= b; g++) { months[g] = (months[g] || 0) + m; t += m * 12 + v.yearly; }
+        });
+        if (empty) r.noFee.push([k, i]);
+        kid.about = kid.about || guess;
+        kid.items.push({ total: t, about: guess });
+        kid.total += t;
       });
-      if (!c.kind) return;
-      r.count++;
-      var fee;
-      if (v.fee === null) {
-        fee = c.lo === null ? [0, 0] : [c.lo, c.hi];
-        if (c.lo === null) r.noFee++; else r.about = true;
-      } else {
-        fee = isNaN(v.fee) ? [0, 0] : [v.fee, v.fee];       // 読み取れない月謝は、目安にもどさず0にして知らせる
-      }
-      [0, 1].forEach(function (k) {
-        var m = fee[k] + (v.monthly || 0), y = m * 12 + (v.yearly || 0), first = v.first || 0;
-        r.month[k] += m;
-        r.year[k] += y + first;
-        r.long[k] += y * years + first;
+      // 1か月の金額がいちばん大きい学年。同じ金額が続くときは、続いている所までをまとめる
+      Object.keys(months).map(Number).sort(function (a, b) { return a - b; }).forEach(function (g) {
+        if (kid.peakFrom === null || months[g] > kid.peak) { kid.peak = months[g]; kid.peakFrom = kid.peakTo = g; }
+        else if (months[g] === kid.peak && kid.peakTo === g - 1) kid.peakTo = g;
       });
+      r.kids.push(kid);
+      r.total += kid.total;
+      r.count += kid.count;
+      r.about = r.about || kid.about;
     });
     return r;
   }
@@ -37,59 +51,123 @@
   var root = document.querySelector("[data-lessons]");
   if (!root) return;
   var $ = function (id) { return document.getElementById(id); };
-  var box = $("ls-cards"), tpl = $("ls-card"), kinds = Array.prototype.slice.call($("ls-kinds").querySelectorAll("input"));
+  var list = function (el, q) { return Array.prototype.slice.call(el.querySelectorAll(q)); };
   function el(card, f) { return card.querySelector('[data-f="' + f + '"]'); }
-  // 習い事1つに、金額のカードを1枚。外してもカードは残し、選び直したときに入れた金額がもどるようにする
-  var cards = kinds.map(function (k) {
-    box.appendChild(tpl.content.cloneNode(true));
-    var card = box.lastElementChild;
-    card.querySelector("legend").textContent = k.value;
-    card.querySelector("[data-hint]").textContent = k.dataset.lo === undefined ? "目安はありません。月謝を入れてください。"
-      : "月謝の目安 " + N.yen(Number(k.dataset.lo), Number(k.dataset.hi), true) + (k.dataset.single === undefined ? "" : "(1つの記事だけ)");
-    return card;
+  var tabs = list($("ls-tabs"), "label"), outs = list($("ls-sums"), "p");
+  // 人数を減らしたり習い事を外したりしても、欄は残す。もどしたときに、入れた金額もそのまま出る
+  var kids = tabs.map(function (tab, k) {
+    $("ls-kids").appendChild($("ls-kid").content.cloneNode(true));
+    var panel = $("ls-kids").lastElementChild, name = k + 1 + "人目";
+    panel.setAttribute("aria-label", name);
+    panel.querySelector("[data-name]").textContent = name;
+    return { panel: panel, rows: list(panel, ".tiles input").map(function (tile, i) {
+      panel.querySelector("[data-cards]").appendChild($("ls-card").content.cloneNode(true));
+      var card = panel.querySelector("[data-cards]").lastElementChild, mid = tile.dataset.mid === undefined ? null : Number(tile.dataset.mid);
+      card.querySelector("legend").textContent = tile.value;
+      if (tile.dataset.juku === undefined) card.querySelector("[data-hint]").textContent = mid === null ? "目安はありません。月謝を入れてください。"
+        : "目安 " + N.yen(Number(tile.dataset.lo), Number(tile.dataset.hi), true) + (tile.dataset.single === undefined ? "" : "(1つの記事だけ)");
+      card.querySelector("[data-other]").hidden = mid !== null;
+      if (tile.dataset.juku !== undefined) {       // 塾は、月謝の欄を学校の段階ごとの欄に取りかえる
+        card.querySelector("[data-fee]").replaceWith($("ls-juku").content.cloneNode(true));
+        card.querySelector("[data-other]").hidden = true;
+      }
+      var fees = list(card, "[data-fee]").map(function (box) {
+        var span = box.dataset.fee.split("-").map(Number), input = box.querySelector("input"), m = box.dataset.mid || tile.dataset.mid;
+        if (m) { input.value = Number(m).toLocaleString("ja-JP"); input.dataset.guess = "1"; }
+        return { box: box, input: input, f: input.dataset.f, from: span[0], to: span[1] };
+      });
+      var fields = fees.map(function (x) { return x.f; }).concat(EXTRA);
+      fields.forEach(function (f) {
+        var err = card.querySelector('[data-err="' + f + '"]');
+        err.id = ["ls-err", k, i, f].join("-");
+        el(card, f).setAttribute("aria-describedby", err.id);
+      });
+      return { tile: tile, card: card, fees: fees, fields: fields };
+    }) };
   });
+  function grade(n) { return el(kids[0].rows[0].card, "from").options[n].textContent; }
+  function checked(id) { return Number($(id).querySelector("input:checked").value); }
+
+  function extra(card) { return EXTRA.some(function (f) { return el(card, f).value.trim() !== ""; }); }
+
   function refresh() {
-    var years = Number($("ls-years").querySelector("input:checked").value), data = [], from = [], people = 0;
-    kinds.forEach(function (k, i) {
-      cards[i].hidden = !k.checked;
-      if (!k.checked) return;
-      var c = { kind: k.value, lo: k.dataset.lo === undefined ? null : Number(k.dataset.lo), hi: k.dataset.hi === undefined ? null : Number(k.dataset.hi) };
-      FIELDS.forEach(function (f) { c[f] = el(cards[i], f).value; });
-      for (var n = Number(el(cards[i], "people").value); n > 0; n--) { data.push(c); from.push(i); }
-    });
-    var r = sum(data, years), bad = {}, noFee = {};
-    r.bad.forEach(function (b) { bad[from[b[0]] + "-" + b[1]] = true; });
-    data.forEach(function (c, n) { if (c.lo === null && N.parse(c.fee) === null) noFee[from[n]] = true; });
-    kinds.forEach(function (k, i) {                    // 入れた月謝を、上のボタンにも出す
-      var note = k.closest("label").querySelector("small"), v = N.parse(el(cards[i], "fee").value);
-      if (note.dataset.usual === undefined) note.dataset.usual = note.textContent;
-      note.textContent = v === null || isNaN(v) ? note.dataset.usual : "月 " + N.yen(v, v, false);
-    });
-    cards.forEach(function (card, i) {
-      FIELDS.forEach(function (f) {
-        var ng = !!bad[i + "-" + f];
-        el(card, f).setAttribute("aria-invalid", ng ? "true" : "false");
-        card.querySelector('[data-err="' + f + '"]').textContent = ng ? N.NG : "";
+    var n = checked("ls-count"), now = checked("ls-tabs");
+    if (now > n) { now = n; tabs[n - 1].querySelector("input").checked = true; }
+    $("ls-who").hidden = n === 1;
+    var used = [];
+    var data = kids.map(function (kid, k) {
+      tabs[k].hidden = k >= n;
+      kid.panel.hidden = k + 1 !== now;
+            kid.panel.querySelector("[data-name]").hidden = n === 1;
+      used[k] = kid.rows.filter(function (r) { r.card.hidden = !r.tile.checked; return r.tile.checked; });
+      kid.panel.classList.toggle("off", k >= n || !used[k].length);      // 紙に出さない子
+      kid.panel.querySelector("[data-fees]").hidden = !used[k].length;
+      return used[k].map(function (r) {
+        var c = { from: Number(el(r.card, "from").value), to: Number(el(r.card, "to").value) };
+        EXTRA.forEach(function (f) { c[f] = el(r.card, f).value; });
+        c.fees = r.fees.map(function (x) {
+          x.box.hidden = x.to < c.from || x.from > c.to;
+          return { f: x.f, text: x.input.value, guess: x.input.dataset.guess === "1", from: x.from, to: x.to };
+        });
+        r.card.querySelector("legend").textContent = el(r.card, "name").value.trim() || r.tile.value;
+        r.card.querySelector("[data-has]").textContent = extra(r.card) ? "(入力あり)" : "";
+        return c;
+      });
+    }).slice(0, n);
+    var r = sum(data), bad = {};
+    r.bad.forEach(function (b) { bad[b.join("-")] = true; });
+    used.forEach(function (rows, k) {
+      rows.forEach(function (row, i) {
+        if (k < n) {
+          var c = data[k][i], item = r.kids[k].items[i];
+          row.card.querySelector("[data-years]").textContent = c.to - c.from + 1 + "年で " + N.yen(item.total, item.total, item.about);
+        }
+        row.fields.forEach(function (f) {
+          var ng = !!bad[[k, i, f].join("-")];
+          el(row.card, f).setAttribute("aria-invalid", ng ? "true" : "false");
+          row.card.querySelector('[data-err="' + f + '"]').textContent = ng ? N.NG : "";
+          if (ng && EXTRA.indexOf(f) >= 0) row.card.querySelector("details").open = true;
+        });
       });
     });
-    var show = function (p) { return r.count ? N.yen(p[0], p[1], r.about) : "—"; };
-    $("ls-month").textContent = show(r.month);
-    $("ls-year").textContent = show(r.year);
-    $("ls-long").textContent = show(r.long);
-    $("ls-n").textContent = years;
-    $("ls-long-row").hidden = years === 1;           // 1年なら「最初の1年」と同じになるので、出さない
-    $("ls-year").parentNode.classList.toggle("main-sum", years === 1);
-    $("ls-more").hidden = !r.count;
-    var nb = Object.keys(bad).length;
-    $("ls-error").textContent = nb ? "読み取れない金額が" + nb + "つあります(0円で計算しています)"
-      : Object.keys(noFee).length ? "ほかの習い事の月謝が、まだ入っていません(0円で計算しています)" : "";
-    $("ls-ask").textContent = r.count ? "" : "1で、習い事をえらんでください。";
+    outs.forEach(function (p, k) {
+      var kid = r.kids[k];
+      p.hidden = k >= n || n === 1;
+      if (kid) p.querySelector("b").textContent = kid.count ? N.yen(kid.total, kid.total, kid.about) : "—";
+    });
+    kids.forEach(function (kid, k) {
+      var s = r.kids[k], p = kid.panel.querySelector("[data-peak]");
+      p.hidden = !s || !s.count;
+      if (p.hidden) return;
+      var when = grade(s.peakFrom) + (s.peakTo > s.peakFrom ? "〜" + grade(s.peakTo) : "");
+      p.querySelector("b").textContent = N.yen(s.peak, s.peak, s.about);
+      p.querySelector("small").textContent = "いちばん多いとき(" + when + ")";
+    });
+    $("ls-total").textContent = r.count ? N.yen(r.total, r.total, r.about) : "—";
+    $("ls-total-name").textContent = n === 1 ? "ぜんぶの合計" : "家族みんなの合計";
+    var notes = [[r.bad, "読み取れない金額"], [r.noFee, "月謝が空の習い事"]].filter(function (x) { return x[0].length; }).map(function (x) {
+      var who = x[0].map(function (b) { return b[0] + 1 + "人目"; }).filter(function (w, i, all) { return all.indexOf(w) === i; });
+      return (n === 1 ? "" : who.join("・") + "に、") + x[1] + "があります。";
+    });
+    $("ls-error").textContent = notes.length ? notes.join("") + "0円で計算しています。" : "";
+    $("ls-ask").textContent = r.count ? "" : "習い事をえらぶと、合計が出ます。";
   }
-  root.addEventListener("input", refresh);
+  root.addEventListener("input", function (e) {
+    if (e.target.dataset.guess) e.target.dataset.guess = "";       // 書きかえた月謝は、目安ではなくなる
+    refresh();
+  });
   root.addEventListener("change", function (e) {
-    if (e.target.value === "ほかの習い事" && e.target.checked) $("ls-more").open = true;
+    var f = e.target.dataset.f;
+    if (f === "from" || f === "to") {       // 始まりが終わりより後にならないように、もう片方を合わせる
+      var card = e.target.closest(".tool-card"), a = el(card, "from"), b = el(card, "to");
+      if (Number(a.value) > Number(b.value)) (f === "from" ? b : a).value = e.target.value;
+    }
     refresh();
   });
   $("ls-print").addEventListener("click", function () { window.print(); });
+  window.addEventListener("beforeprint", function () {       // 紙に、入れた金額が全部出るようにする
+    kids.forEach(function (kid) { kid.rows.forEach(function (r) { if (extra(r.card)) r.card.querySelector("details").open = true; }); });
+  });
+  window.addEventListener("pageshow", refresh);       // 「戻る」で帰ってきたときに、画面と合計をそろえる
   refresh();
 })();

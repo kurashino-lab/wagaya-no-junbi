@@ -1,4 +1,4 @@
-"""確認用(dist_preview)を、1つのHTMLにまとめる。使い方:python tools/onefile.py <dist_preview> <出力.html>
+"""確認用(dist_preview)を、1つのHTMLにまとめる。使い方:python tools/onefile.py <dist_preview> <出力.html> [最初に開くページ]
 
 全ページを1ファイルに入れ、リンクは中で切り替える。公開には使わない。
 """
@@ -32,7 +32,7 @@ def page(html: str) -> str:
     return re.sub(r'(?<=<a )([^>]*?)href="(?!https?:|#|mailto:)([^"]*)"', lambda m: m[1] + link(m), body)
 
 
-def main(src: str, out: str) -> None:
+def main(src: str, out: str, start: str = "top") -> None:
     d = Path(src)
     pages = {key(p.relative_to(d).as_posix()): page(p.read_text("utf-8")) for p in sorted(d.rglob("index.html"))}
     for k, h in pages.items():
@@ -73,7 +73,7 @@ document.addEventListener("click", function (e) {{
   if (a.dataset.go) {{ e.preventDefault(); show(a.dataset.go); }}
   else if (h.charAt(0) === "#") {{ e.preventDefault(); var t = document.getElementById(h.slice(1)); if (t) t.scrollIntoView(); }}
 }});
-show("top");
+show("{start}");
 </script>
 </body>
 </html>
@@ -82,4 +82,4 @@ show("top");
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])

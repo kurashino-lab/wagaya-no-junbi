@@ -9,57 +9,93 @@
 {% block main %}
 <article class="guide short tool c-blue" data-lessons>
   {{ talk("lessons", c.title) }}
-  <h2 class="step"><i>1</i>習い事をえらぶ</h2>
-  <div class="tiles" id="ls-kinds">
-    {% for x in lessons %}<label class="tile"><input type="checkbox" value="{{ x.name }}" data-lo="{{ x.lo }}" data-hi="{{ x.hi }}"{% if x.single %} data-single{% endif %}><i aria-hidden="true">{{ icon(x.name) }}</i><span>{{ x.name }}</span><small>月 約{{ "{:,}".format(x.lo) }}{% if x.hi != x.lo %}〜{{ "{:,}".format(x.hi) }}{% endif %}円</small></label>
-    {% endfor %}<label class="tile"><input type="checkbox" value="ほかの習い事"><i aria-hidden="true">🎯</i><span>ほかの習い事</span><small>金額を入れる</small></label>
+  <h2 class="step"><i>1</i>子どもは 何人?</h2>
+  <fieldset class="seg" id="ls-count"><legend class="visually-hidden">子どもの人数</legend>{% for n in range(1, 5) %}<label><input type="radio" autocomplete="off" name="ls-count" value="{{ n }}"{% if n == 1 %} checked{% endif %}><span>{{ n }}人</span></label>{% endfor %}</fieldset>
+  <h2 class="step"><i>2</i>習い事をえらぶ</h2>
+  <noscript><p class="guide-note">この道具を使うには、ブラウザの JavaScript を使える設定にしてください。</p></noscript>
+  <div id="ls-who" hidden>
+    <p class="guide-note">押すと、入れる子が切りかわります。</p>
+    <fieldset class="seg" id="ls-tabs"><legend class="visually-hidden">だれの習い事を入れるか</legend>{% for n in range(1, 5) %}<label><input type="radio" autocomplete="off" name="ls-tab" value="{{ n }}"{% if n == 1 %} checked{% endif %}><span>{{ n }}人目</span></label>{% endfor %}</fieldset>
   </div>
-  <h2 class="step"><i>2</i>何年 続ける?</h2>
-  <fieldset class="seg" id="ls-years"><legend class="visually-hidden">続ける年数</legend>{% for n in (1, 2, 3, 6) %}<label><input type="radio" name="ls-years" value="{{ n }}"{% if n == 3 %} checked{% endif %}><span>{{ n }}年</span></label>{% endfor %}</fieldset>
-  <h2 class="step"><i>3</i>いくら かかる?</h2>
-  <noscript><p class="guide-note">合計を出すには、ブラウザの JavaScript を使える設定にしてください。</p></noscript>
-  <div class="tool-total still" aria-live="polite">
-    <p><span>1か月</span> <b id="ls-month">—</b></p>
-    <p><span>最初の1年</span> <b id="ls-year">—</b></p>
-    <p id="ls-long-row" class="main-sum"><span><span id="ls-n">3</span>年続けると</span> <b id="ls-long">—</b></p>
-    <p id="ls-ask" class="tool-ask"></p>
-    <p id="ls-error" class="tool-error"></p>
-  </div>
-  <details class="more" id="ls-more" hidden>
-    <summary>本当の金額を入れる(兄弟の分も)</summary>
-    <p class="guide-note ls-note">月謝が空のときは目安の幅で、ほかの空の欄は0円で計算します。</p>
-    <div id="ls-cards"></div>
-  </details>
+  <div id="ls-kids"></div>
+  <template id="ls-kid">
+    <section class="ls-kid">
+      <h3 data-name></h3>
+      <p class="guide-note ls-note">えらぶと、下に金額と期間の欄が出ます。</p>
+      <div class="tiles">
+        {% for x in lessons %}<label class="tile"><input type="checkbox" autocomplete="off" value="{{ x.name }}" data-lo="{{ x.lo }}" data-hi="{{ x.hi }}" data-mid="{{ x.mid }}"{% if x.single %} data-single{% endif %}><i aria-hidden="true">{{ icon(x.name) }}</i><span>{{ x.name }}</span><small>月 約{{ "{:,}".format(x.lo) }}{% if x.hi != x.lo %}〜{{ "{:,}".format(x.hi) }}{% endif %}円</small></label>
+        {% endfor %}<label class="tile"><input type="checkbox" autocomplete="off" value="{{ juku.name }}" data-juku><i aria-hidden="true">{{ icon(juku.name) }}</i><span>{{ juku.name }}</span><small>月 約{{ "{:,}".format(juku.lo) }}〜{{ "{:,}".format(juku.hi) }}円</small></label>
+        <label class="tile"><input type="checkbox" autocomplete="off" value="ほかの習い事"><i aria-hidden="true">🎯</i><span>ほかの習い事</span><small>金額を入れる</small></label>
+        <label class="tile"><input type="checkbox" autocomplete="off" value="ほかの習い事2"><i aria-hidden="true">🎯</i><span>ほかの習い事2</span><small>金額を入れる</small></label>
+      </div>
+      <div data-fees hidden>
+        <p class="guide-note ls-note">月謝には、目安の金額が入っています。教室の金額に書きかえられます。<br>期間は、仮に小1〜小3にしています。もう習っているなら、これからの学年だけで計算することもできます。</p>
+        <div data-cards></div>
+        <p class="ls-peak" data-peak><span>1か月<small></small></span> <b></b></p>
+      </div>
+    </section>
+  </template>
+  <template id="ls-juku">
+    <div>
+    {% for s in juku.stages %}
+      <div data-fee="{{ s.from }}-{{ s.to }}" data-mid="{{ s.mid }}">
+{{ field("fee%d" % loop.index, s.name, "1か月の目安 約{:,}円".format(s.mid)) }}
+      </div>
+    {% endfor %}
+      <p class="guide-note ls-note">目安は、入会金・講習・教材・交通費も入れた1年分を、12で割った金額です。目安のままなら、下の欄に講習や入会金を足すと二重になります。塾の月謝に書きかえたら、講習などは下の欄に入れてください。</p>
+    </div>
+  </template>
   <template id="ls-card">
     <fieldset class="tool-card">
       <legend></legend>
-      <p class="tool-hint" data-hint></p>
-{{ field("fee", "月謝", "1人分") }}
+        <label class="tool-line" data-other><span>名前<small>入れなくても計算できます</small></span> <input type="text" class="ls-name" autocomplete="off" maxlength="12" placeholder=" " data-f="name"></label>
+        <div data-fee="0-{{ c.grades|length - 1 }}">
+{{ field("fee", "月謝", "<span data-hint></span>"|safe) }}
+        </div>
+      <div class="ls-when"><span>いつから<br>いつまで</span>
+        <select autocomplete="off" data-f="from" aria-label="いつから">{% for g in c.grades %}<option value="{{ loop.index0 }}"{% if g == c.start[0] %} selected{% endif %}>{{ g }}</option>{% endfor %}</select> <i>〜</i>
+        <select autocomplete="off" data-f="to" aria-label="いつまで">{% for g in c.grades %}<option value="{{ loop.index0 }}"{% if g == c.start[1] %} selected{% endif %}>{{ g }}</option>{% endfor %}</select>
+        <b data-years></b></div>
+      <details class="ls-extra">
+        <summary>発表会・道具なども入れる<b data-has></b></summary>
 {{ field("monthly", "ほかに毎月", "交通費・施設費など") }}
 {{ field("yearly", "1年にかかる分", "発表会・合宿・年会費など") }}
 {{ field("first", "最初だけ", "入会金・道具など") }}
-        <label class="tool-line"><span>人数<small>兄弟で同じ習い事のとき</small></span> <select data-f="people">{% for n in range(1, 5) %}<option value="{{ n }}">{{ n }}人</option>{% endfor %}</select></label>
+      </details>
     </fieldset>
   </template>
+  <h2 class="step"><i>3</i>いくら かかる?</h2>
+  <div class="tool-total still" aria-live="polite">
+    <div id="ls-sums">{% for n in range(1, 5) %}<p hidden><span>{{ n }}人目</span> <b>—</b></p>{% endfor %}</div>
+    <p class="main-sum"><span id="ls-total-name">ぜんぶの合計</span> <b id="ls-total">—</b></p>
+    <p id="ls-ask" class="tool-ask"></p>
+    <p id="ls-error" class="tool-error"></p>
+  </div>
   <p class="tool-buttons"><button type="button" id="ls-print" class="big">印刷する</button></p>
   <section class="tool-about">
     <div class="tool-how">
     <h2>計算のしかた</h2>
     <ul>
       <li>1か月 = 月謝 + ほかに毎月</li>
-      <li>最初の1年 = 1か月 × 12 + 1年にかかる分 + 最初だけ</li>
-      <li>続けた合計 = (1か月 × 12 + 1年にかかる分)× 年数 + 最初だけ</li>
-      <li>人数を2人以上にすると、その習い事の金額を人数分だけ足します。</li>
+      <li>習い事1つの合計 =(1か月 × 12 + 1年にかかる分)× 年数 + 最初だけ</li>
+      <li>「いつまで」は、その学年の終わりまでです。小1〜小3なら、3年で計算します。</li>
+      <li>「いちばん多いとき」は、習い事が重なって、1か月の金額がいちばん大きくなる学年です。</li>
+      <li>塾は、小学校に入る前・小学生・中学生・高校生で、べつの金額を入れられます。</li>
       <li>月謝がずっと同じとして計算します。学年や回数で変わることがあります。</li>
-      <li>入れた数字は、保存も送信もしません。ページを閉じると消えます。</li>
+      <li>空の欄は、0円で計算します。</li>
+      <li>入れた数字は、保存も送信もしません。ページを閉じたり、ほかのページへ移ったりすると消えます。</li>
     </ul>
     </div>
     <h2>月謝の目安の出どころ</h2>
-    <p class="guide-note">次の3つの記事に書かれた月謝の、低い所から高い所までの幅です。<b>調査の平均ではありません。</b>週に何回の金額かが書かれていない記事もあります。ピアノには、音楽教室の金額も入っています。教室や地域で変わるので、教室で確かめてください。</p>
+    <p class="guide-note"><b>塾のほかは、</b>次の3つの記事に書かれた月謝の、低い所から高い所までの幅です。最初に入っている金額は、そのまん中です。<b>調査の平均ではありません。</b>週に何回の金額かが書かれていない記事もあります。ピアノには、音楽教室の金額も入っています。教室や地域で変わるので、教室で確かめてください。</p>
     <ul>
     {% for a in c.articles.values() %}
-      <li>{% if a.url %}<a href="{{ a.url }}" rel="noopener">{{ a.text }}</a>{% else %}{{ a.text }}{% endif %}</li>
+      <li>{% if a.url %}<a href="{{ a.url }}" target="_blank" rel="noopener">{{ a.text }}</a>{% else %}{{ a.text }}{% endif %}</li>
     {% endfor %}
+    </ul>
+    <p class="guide-note"><b>塾は、</b>文部科学省の調査の数字です。公立の学校に通う子のうち、<b>塾代を払った家庭だけの平均</b>(1年分。{% for s in juku.stages %}{{ s.school }} 約{{ s.year // 10000 }}万{{ s.year % 10000 // 1000 }}千円{% if not loop.last %}、{% endif %}{% endfor %})を12で割り、千円の位に丸めました。入会金・講習・教材・交通費も入っています。0〜2歳も、幼稚園の金額で計算します。塾や学年で大きく変わります。</p>
+    <ul>
+      <li><a href="{{ juku.source.url }}" target="_blank" rel="noopener">{{ juku.source.text }}</a></li>
     </ul>
     <p class="guide-note">更新日:{{ c.updated }}</p>
   </section>

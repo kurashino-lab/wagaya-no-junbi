@@ -61,7 +61,7 @@ class PagesTest(unittest.TestCase):
 
     def test_fee_ranges(self):
         got = {m[0]: (int(m[1]), int(m[2]), bool(m[3])) for m in
-               re.findall(r'<input type="checkbox" value="([^"]+)" data-lo="(\d+)" data-hi="(\d+)"( data-single)?>', self.pages["lessons"])}
+               re.findall(r'<input type="checkbox" autocomplete="off" value="([^"]+)" data-lo="(\d+)" data-hi="(\d+)" data-mid="\d+"( data-single)?>', self.pages["lessons"])}
         self.assertEqual(got, {
             "水泳": (4000, 10000, False), "体操": (4000, 10000, False), "サッカー": (2000, 7000, False), "ダンス": (8000, 8000, True),
             "空手・剣道": (5000, 7000, True), "ピアノ": (5000, 12000, False), "英会話": (6000, 10000, False),
@@ -71,27 +71,67 @@ class PagesTest(unittest.TestCase):
 @unittest.skipUnless(NODE, "Node.js がない")
 class LessonsCalcTest(unittest.TestCase):
     def test_calc(self):
-        def c(kind, lo=None, hi=None, **v):
-            return {"kind": kind, "lo": lo, "hi": hi, "fee": "", "monthly": "", "yearly": "", "first": "", **v}
-        swim, piano = c("水泳", 4000, 10000), c("ピアノ", 5000, 12000)
-        full = c("水泳", 4000, 10000, fee="7,000", monthly="500", yearly="12000", first="8000")
-        cases = [
-            ([swim], 3, ["約4,000〜10,000円", "約48,000〜120,000円", "約144,000〜360,000円"]),
-            ([full], 3, ["7,500円", "110,000円", "314,000円"]),            # (7500×12+12000)×3+8000
-            ([full, piano], 3, ["約12,500〜19,500円", "約170,000〜254,000円", "約494,000〜746,000円"]),
-            ([full], 6, ["7,500円", "110,000円", "620,000円"]),
-            ([full, c("", fee="9000")], 3, ["7,500円", "110,000円", "314,000円"]),   # 選んでいないものは数えない
-            ([c("ほかの習い事", fee="３０００円")], 2, ["3,000円", "36,000円", "72,000円"]),
-            ([c("水泳", 4000, 10000, fee="0")], 2, ["0円", "0円", "0円"]),
-        ]
-        code = "const L=require(S+'/lessons.js');console.log(JSON.stringify(q.map(([c,y])=>{const r=L.sum(c,y);return {t:['month','year','long'].map(k=>N.yen(r[k][0],r[k][1],r.about)),bad:r.bad,noFee:r.noFee}})))"
-        got = run(code, [[a, b] for a, b, _ in cases])
-        for g, (_, _, want) in zip(got, cases):
-            self.assertEqual(g["t"], want)
-            self.assertEqual(g["bad"], [])
-        g = run(code, [[[c("水泳", 4000, 10000, fee="abc", yearly="-1")], 2], [[c("ほかの習い事")], 2]])
-        self.assertEqual((g[0]["bad"], g[0]["t"][0]), ([[0, "fee"], [0, "yearly"]], "0円"))
-        self.assertEqual(g[1]["noFee"], 1)
+        def c(start, end, guess=False, **v):
+            fees = v.pop("fees", None) or [{"f": "fee", "text": v.pop("fee", ""), "guess": guess, "from": 0, "to": 17}]
+            return {"fees": fees, "from": start, "to": end, "monthly": "", "yearly": "", "first": "", **v}
+        code = "const L=require(S+'/lessons.js');console.log(JSON.stringify(q.map(k=>L.sum(k))))"
+        full = c(6, 8, fee="7,500", monthly="500", yearly="12000", first="8000")      # 小1〜小3
+        swim, piano = c(6, 8, True, fee="7,000"), c(8, 11, fee="9000")               # 小3だけ重なる
+        got = run(code, [[[swim]], [[full]], [[swim, piano]], [[full], [piano, swim]], [[]], [[c(3, 3, fee="３０００円")]],
+                         [[swim], [c(6, 6, fee="abc", yearly="-1"), c(6, 7)]], [[c(6, 8, fee="5000"), c(9, 9, fee="5000"), c(11, 11, fee="5000")]],
+                         [[c(6, 6, fee="0")]]])
+        self.assertEqual([g["total"] for g in got],
+                         [252000,                       # 7000×12×3
+                          332000,                       # (8000×12+12000)×3+8000
+                          252000 + 432000,              # 9000×12×4
+                          332000 + 252000 + 432000, 0, 36000, 252000, 5000 * 12 * 5, 0])
+        self.assertEqual([k["total"] for k in got[3]["kids"]], [332000, 684000])
+        peak = [(g["kids"][0]["peak"], g["kids"][0]["peakFrom"], g["kids"][0]["peakTo"]) for g in got]
+        self.assertEqual(peak, [(7000, 6, 8), (8000, 6, 8), (16000, 8, 8), (8000, 6, 8), (0, None, None), (3000, 3, 3), (7000, 6, 8),
+                                (5000, 6, 9), (0, 6, 6)])      # 間があいた小6は、まとめない
+        self.assertEqual([g["about"] for g in got[:4]], [True, False, True, True])      # 目安のままの月謝があれば「約」
+        self.assertEqual((got[3]["kids"][0]["about"], got[3]["kids"][1]["about"]), (False, True))
+        self.assertEqual((sorted(got[6]["bad"]), got[6]["noFee"]), ([[1, 0, "fee"], [1, 0, "yearly"]], [[1, 1]]))
+        self.assertEqual(got[4]["count"], 0)
+        self.assertEqual(got[3]["kids"][1]["items"], [{"total": 432000, "about": False}, {"total": 252000, "about": True}])
+
+    def test_juku(self):
+        """塾:学校の段階ごとの月謝。期間に入らない段階は、空でも文字でも使わない"""
+        def q(start, end, texts=("7,000", "16,000", "29,000", "32,000"), guess=(1, 1, 1, 1), **v):
+            spans = [(0, 5), (6, 11), (12, 14), (15, 17)]
+            fees = [{"f": f"fee{n + 1}", "text": t, "guess": bool(g), "from": a, "to": b} for n, (t, g, (a, b)) in enumerate(zip(texts, guess, spans))]
+            return [[{"fees": fees, "from": start, "to": end, "monthly": "", "yearly": "", "first": "", **v}]]
+        code = "const L=require(S+'/lessons.js');console.log(JSON.stringify(q.map(k=>L.sum(k))))"
+        got = run(code, [q(9, 14), q(0, 17), q(12, 14, ("x", "", "30000", "")), q(5, 6, ("", "x", "", "")),
+                         q(11, 12, monthly="1000", yearly="6000", first="500"), q(6, 8, guess=(1, 0, 1, 1))])
+        self.assertEqual([g["total"] for g in got],
+                         [16000 * 36 + 29000 * 36,                                   # 小4〜中3
+                          7000 * 72 + 16000 * 72 + 29000 * 36 + 32000 * 36,          # 0歳〜高3
+                          30000 * 36, 0, 17000 * 12 + 30000 * 12 + 6000 * 2 + 500, 16000 * 36])
+        kid = got[0]["kids"][0]
+        self.assertEqual((kid["peak"], kid["peakFrom"], kid["peakTo"]), (29000, 12, 14))
+        self.assertEqual((got[2]["bad"], got[2]["noFee"]), ([], []))
+        self.assertEqual((got[3]["bad"], got[3]["noFee"]), ([[0, 0, "fee2"]], [[0, 0]]))
+        self.assertEqual((got[0]["about"], got[5]["about"]), (True, False))      # 使わない段階の目安では「約」を付けない
+
+    def test_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            build_guides(Path(tmp), preview=True)
+            html = (Path(tmp) / "lessons/index.html").read_text("utf-8")
+        mids = dict(re.findall(r'value="([^"]+)" data-lo="\d+" data-hi="\d+" data-mid="(\d+)"', html))
+        self.assertEqual(mids, {"水泳": "7000", "体操": "7000", "サッカー": "4500", "ダンス": "8000", "空手・剣道": "6000", "ピアノ": "8500",
+                                "英会話": "8000", "習字": "5000", "そろばん": "7500", "プログラミング": "9500"})
+        self.assertEqual(html.count('name="ls-count"'), 4)
+        self.assertEqual(re.findall(r'data-fee="([\d-]+)" data-mid="(\d+)"', html),       # 84・193・349・381千円 ÷ 12 を千円に丸める
+                         [("0-5", "7000"), ("6-11", "16000"), ("12-14", "29000"), ("15-17", "32000")])
+        for w in ("塾代を払った家庭だけの平均", "約8万4千円", "約19万3千円", "約34万9千円", "約38万1千円", "20260116-mxt_chousa01-000039333_3.pdf"):
+            self.assertIn(w, html)
+        for f, first in (("from", "小1"), ("to", "小3")):
+            sel = re.search(rf'<select autocomplete="off" data-f="{f}".*?</select>', html, re.S)[0]
+            self.assertEqual((sel.count("<option"), re.findall(r" selected>([^<]+)", sel)), (18, [first]))
+        js = (ROOT / "static/lessons.js").read_text("utf-8")
+        for i in re.findall(r'(?:\$|checked)\("([\w-]+)"\)', js):
+            self.assertIn(f'id="{i}"', html)
 
 
 @unittest.skipUnless(NODE, "Node.js がない")
