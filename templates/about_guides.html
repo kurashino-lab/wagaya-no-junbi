@@ -4,7 +4,7 @@
 {% set nyuen = guides | selectattr("slug", "equalto", "nyuen") | list | length > 0 %}
 <article class="guide">
 {{ talk("about", "このサイトについて") }}
-<p class="lead">{{ site.name }}は、{{ "入園や、" if nyuen }}小学校の入学や進級など、暮らしの準備で確かめる点を、短い一覧にまとめるサイトです。いまは、{{ "保育園・幼稚園の入園準備と、" if nyuen }}小学校の入学準備と進級準備のチェックリスト(値段の目安つき)、<span class="nobr">1つあたり</span>の値段を比べる計算のページ{% if tools %}と、{% for x in tools %}{{ x.name }}{% if not loop.last %}・{% endif %}{% endfor %}の道具{% endif %}があります。</p>
+<p class="lead">{{ site.name }}は、{{ "入園や、" if nyuen }}小学校の入学や進級など、暮らしの準備で確かめる点を、短い一覧にまとめるサイトです。いまは、{{ "保育園・幼稚園の入園準備と、" if nyuen }}小学校の入学準備と進級準備のチェックリスト(値段の目安つき){% if tools %}があります。{% for x in tools %}{{ x.name }}{% if not loop.last %}・{% endif %}{% endfor %}の道具も{% else %}が{% endif %}あります。</p>
 
 <section id="pr">
   <h2>PR表記について</h2>

@@ -47,7 +47,7 @@
 {% block main %}{% endblock %}
 </main>
 <footer class="site-footer">
-  {% if guides %}<p class="guides">{% if guides_only %}ページ一覧{% else %}読みもの{% endif %}:{% for x in guides %}{% if not loop.first %}<span class="sep">/</span>{% endif %}<a href="{{ root }}guides/{{ x.slug }}/">{{ x.name }}</a>{% endfor %}{% if guides_only %}<span class="sep">/</span><a href="{{ root }}calc/">1つあたり計算</a>{% for x in tools %}<span class="sep">/</span><a href="{{ root }}{{ x.slug }}/">{{ x.name }}</a>{% endfor %}{% endif %}</p>{% endif %}
+  {% if guides %}<p class="guides">{% if guides_only %}ページ一覧{% else %}読みもの{% endif %}:{% for x in guides %}{% if not loop.first %}<span class="sep">/</span>{% endif %}<a href="{{ root }}guides/{{ x.slug }}/">{{ x.name }}</a>{% endfor %}{% if guides_only %}{% for x in tools %}<span class="sep">/</span><a href="{{ root }}{{ x.slug }}/">{{ x.name }}</a>{% endfor %}{% endif %}</p>{% endif %}
   <p><a href="{{ root }}about/">このサイトについて({% if guides_only %}運営者・一覧の作り方・免責事項・PR表記{% else %}運営者・計算方法・免責事項・PR表記{% endif %})</a></p>
 {% if not guides_only %}
   {# 読みもの(g あり)には値段がないので、何の日時かが分かる書き方にする #}

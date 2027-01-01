@@ -12,7 +12,7 @@ description: 小学生が春休みに見直す物と、学年が上がると使�
 title: 小学校の進級準備チェックリスト
 nav_name: 進級準備
 done_word: 確かめた物に印
-updated: "2026-12-31"
+updated: "2027-01-02"
 basis: 学年の目安は、小学校学習指導要領(平成29年告示)と、公立小学校8校が公開している持ち物の案内をもとにしています。もとにした学校の数は、品目で違います。
 price_note: 値段は、2026年12月に通販サイトの表示や子育て情報サイトなどの記事を見て書いた目安です。品物や店で変わり、送料がかかることもあります。決まりや学年は学校で違うため、学校の案内を優先してください。
 groups:
@@ -41,3 +41,5 @@ groups:
       - {name: 漢字辞典, link: search, when: 4年生ごろ, school: 学校による, price: "約2,200〜2,800円", rakuten_url: https://a.r10.to/hgduZJ}
       - {name: 裁縫セット, link: search, when: 5年生ごろ, price: "約2,900〜4,400円", rakuten_url: https://a.r10.to/h5BHEM}
       - {name: 彫刻刀, link: search, when: 学年は学校で違う, price: "約1,900〜2,900円", rakuten_url: https://a.r10.to/hgmVC8}
+sim:   # ページの下の「買う物の合計」。extra = 上の一覧に名前がない物。値段は bulk.yaml の数字から build が作る
+  extra: [靴下, 肌着]

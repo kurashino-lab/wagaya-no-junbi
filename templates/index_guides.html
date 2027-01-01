@@ -4,23 +4,42 @@
 <section class="guide">
   {{ talk("top_nyuen" if has_nyuen else "top", top_title) }}
   <h2>準備のリスト</h2>
-  <nav class="cards" aria-label="準備のリスト">
-    {% for d in doors %}<a class="card{{ " wide" if loop.last and loop.length is odd }} {{ d.color }}" href="{{ d.href }}"><span class="ic" aria-hidden="true">{{ d.icon }}</span><b>{{ d.name }}</b><span>{{ d.text }}</span></a>
+  <nav class="cards{{ " three" if doors | length == 3 }}" aria-label="準備のリスト">
+    {% for d in doors %}<a class="card {{ d.color }}" href="{{ d.href }}"><span class="ic" aria-hidden="true">{{ d.icon }}</span><b>{{ d.name }}</b><span>{{ d.text }}</span></a>
     {% endfor %}
   </nav>
-  <h2>{{ "小学校の入学までの流れ" if has_nyuen else "入学までの流れ" }}</h2>
-  <ol class="flow" id="flow">
-    <li data-m="10,11,12,1"><i aria-hidden="true">🎒</i><b>1月まで</b>ランドセル<br>など</li>
-    <li data-m="2"><i aria-hidden="true">🏫</i><b>1〜2月</b>学校の<br>説明会</li>
-    <li data-m="3"><i aria-hidden="true">👟</i><b>2〜3月</b>決まった物を<br>買う</li>
-    <li data-m="4"><i aria-hidden="true">🌸</i><b>4月</b>入学式</li>
-  </ol>
+  <h2>入学・進級までの流れ</h2>
+  <div id="flow">
+    {# JavaScript が動かないときは、切りかえを出さず、2つとも見せる #}
+    <div class="flow-tabs" role="group" aria-label="見る流れをえらぶ" hidden><button type="button" data-show="nyugaku">小学校の入学</button><button type="button" data-show="shinkyu">進級(小学生)</button></div>
+    <div data-flow="nyugaku">
+      <h3 class="small-head">小学校の入学</h3>
+      <ol class="flow">
+        <li data-m="10,11,12,1"><i aria-hidden="true">🎒</i><b>1月まで</b>ランドセル<br>など</li>
+        <li data-m="2"><i aria-hidden="true">🏫</i><b>1〜2月</b>学校の<br>説明会</li>
+        <li data-m="3"><i aria-hidden="true">👟</i><b>2〜3月</b>決まった物を<br>買う</li>
+        <li data-m="4"><i aria-hidden="true">🌸</i><b>4月</b>入学式</li>
+      </ol>
+    </div>
+    <div data-flow="shinkyu">
+      <h3 class="small-head">進級(小学生)</h3>
+      <ol class="flow">
+        <li data-m="2"><i aria-hidden="true">📄</i><b>2月</b>学年末の<br>お知らせ</li>
+        <li data-m="3a"><i aria-hidden="true">🔍</i><b>3月</b>持ち物の<br>見直し</li>
+        <li data-m="3b"><i aria-hidden="true">✏️</i><b>3月</b>買い足し・<br>名前つけ</li>
+        <li data-m="4"><i aria-hidden="true">🏫</i><b>4月</b>始業式</li>
+      </ol>
+    </div>
+  </div>
+  <p class="guide-note">時期は目安です。学校の案内を優先してください。</p>
   <h2>べんりな道具</h2>
-  <nav class="cards" aria-label="べんりな道具">
-    {% for x in tools %}<a class="card {{ x.color }}" href="./{{ x.slug }}/"><span class="ic" aria-hidden="true">{{ x.icon }}</span><b>{{ x.name }}</b><span>{{ x.text }}</span></a>
+  {% for grp in tool_groups %}
+  <h3 class="small-head">{{ grp.name }}</h3>
+  <nav class="cards" aria-label="{{ grp.name }}">
+    {% for x in grp.tools %}<a class="card {{ x.color }}" href="./{{ x.slug }}/"><span class="ic" aria-hidden="true">{{ x.icon }}</span><b>{{ x.name }}</b><span>{{ x.text }}</span></a>
     {% endfor %}
-    <a class="card wide c-navy" href="calc/"><span class="ic" aria-hidden="true">⚖️</span><b>1つあたり計算</b><span>どちらが安いか比べる</span></a>
   </nav>
+  {% endfor %}
   <p class="guide-note">どれも無料・登録なしで使えます。入れた数字は、保存も送信もしません。</p>
 </section>
 {% endblock %}

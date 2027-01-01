@@ -413,16 +413,22 @@ class GuidesOnlyTest(unittest.TestCase):
         self.assertEqual(set(self.pages), {"index.html", "about/index.html",
                                            "guides/nyuen/index.html", "guides/nyugaku/index.html", "guides/shinkyu/index.html", "calc/index.html", "404.html",
                                            "cost/index.html", "lessons/index.html", "homework/index.html", "masu/index.html"})
-        top = self.pages["index.html"]        # 入口は、リスト3つ・道具4つ・1つあたり計算
+        top = self.pages["index.html"]        # 入口は、リスト3つと、2つずつの道具4つ
         main = top[top.find("<main>"):top.find("</main>")]
-        self.assertEqual(re.findall(r'href="([^"]+)"', main), ["guides/nyuen/", "guides/nyugaku/", "guides/shinkyu/", "./cost/", "./lessons/", "./homework/", "./masu/", "calc/"])
+        self.assertEqual(re.findall(r'href="([^"]+)"', main), ["guides/nyuen/", "guides/nyugaku/", "guides/shinkyu/", "./cost/", "./lessons/", "./masu/", "./homework/"])
+        self.assertEqual(re.findall(r"<h3 class=\"small-head\">(.+?)の道具</h3>", main), ["お金", "おうち学習"])
+        self.assertNotIn("wide", main)
+        for path, html in self.pages.items():       # 1つあたり計算は、ページだけ残して、どこからもリンクしない
+            if path != "calc/index.html":
+                self.assertNotIn('calc/"', html, path)
         self.assertEqual(self.pages["calc/index.html"].count("data-calc="), 2)
 
     def test_no_ranking_or_api_text(self):
         for path, html in self.pages.items():
             with self.subTest(page=path):
                 self.assertNotRegex(html, r"items/|zaitaku|在宅|取得日時|Rakuten Developers|ウェブサービス|API|実質|ランキング|見本ページ|noindex")
-                self.assertNotRegex(html, r"最安|お得|おすすめ|必ず|娘|CEO|COO")
+                # 「お得」は、値段の差を確かめた「まとめ買いお得」の印だけ(持ち主の決定 2027-01-02)
+                self.assertNotRegex(html.replace("まとめ買いお得", ""), r"最安|お得|おすすめ|必ず|娘|CEO|COO")
                 if not path.startswith(("guides/", "cost/", "lessons/")):     # 値段の目安を載せるのは、読みものと、費用・習い事の道具だけ
                     self.assertNotRegex(html, r"\d[\d,]*円")
                 self.assertGreater(html.find(SITE["pr_text"]), 0)
@@ -580,20 +586,38 @@ class GuidesOnlyTest(unittest.TestCase):
         self.assertTrue((self.out / "static/guide.js").exists())
 
     def test_nyuen_guide_page(self):
-        """入園準備:1品目1行の短い形。リンクは10本そろっていて、ほかのページと同じURLを使い回さない。"""
+        """入園準備:1品目1行の短い形。リンクは13本(持ち物10・本3)そろっていて、ほかのページと同じURLを使い回さない。"""
         html, top = self.pages["guides/nyuen/index.html"], self.pages["index.html"]
         self.assertIn("入園・入学・進級の準備</h1>", top)
         find = lambda p: re.findall(r'href="(https://a\.r10\.to/[^"]+)"', self.pages[f"guides/{p}/index.html"])
-        self.assertEqual(len(set(find("nyuen"))), 10)
+        self.assertEqual(len(set(find("nyuen"))), 13)
         self.assertFalse(set(find("nyuen")) & set(find("nyugaku") + find("shinkyu")))
-        main = html[html.find("<main>"):html.find("</main>")]
+        main = html[html.find("<main>"):html.find("data-sim")]      # 下の「買う物の合計」は、別のテストで見る
         self.assertEqual(main.count('type="checkbox"'), 19)
-        self.assertEqual(main.count('class="entry-link"'), 10)
-        self.assertEqual(main.count('class="ic"'), 19)               # 絵の付け忘れがない
-        self.assertNotRegex(main, r"最安|お得|おすすめ|必ず|安心|平均的な|足ります|使ってみ|うちの|娘")
+        self.assertEqual(main.count('class="entry-link"'), 13)
+        self.assertEqual(main.count('class="ic"'), 22)               # 絵の付け忘れがない
+        self.assertNotRegex(main, r"最安|お得|おすすめ|必ず|安心|平均的な|足ります|使ってみ|(?<!お)うちの|娘")
         for f in re.findall(r'<span class="fl">(.+?)</span></label>', main):
             for w in re.findall(r"<span>([^<]+)", f):
                 self.assertLessEqual(len(w), 20, w)
+        # 本の組:持ち物の数(19)には入れない。リンクが1本でも欠けたら、組ごと公開のページに出さない
+        self.assertIn("入園の前に読む本", main)
+        # 習い事で使う物の8本も、ほかのページと使い回さない
+        les = re.findall(r'href="(https://a\.r10\.to/[^"]+)"', self.pages["lessons/index.html"])
+        self.assertEqual(len(set(les)), 8)
+        self.assertFalse(set(les) & set(find("nyuen") + find("nyugaku") + find("shinkyu")))
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for d in ("templates", "static", "config"):
+                shutil.copytree(ROOT / d, root / d)
+            f = root / "config/guides/nyuen.yaml"
+            f.write_text(f.read_text("utf-8").replace('"https://a.r10.to/hFfdJa"', "null"), "utf-8")
+            build_guides(root / "out", root)
+            self.assertNotIn("入園の前に読む本", (root / "out/guides/nyuen/index.html").read_text("utf-8"))
+            build_guides(root / "out", root, preview=True)
+            pre = (root / "out/guides/nyuen/index.html").read_text("utf-8").split("data-sim")[0]
+        self.assertEqual((pre.count('class="link-slot"'), pre.count('type="checkbox"'), pre.count('class="ic"')), (1, 19, 22))
 
 
 if __name__ == "__main__":

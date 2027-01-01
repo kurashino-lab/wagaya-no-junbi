@@ -1,11 +1,25 @@
 // 読みものの動き:印を端末の中に残す/1つあたりの計算。どちらも外には送らない
 (function () {
   "use strict";
-  // --- トップの「入学までの流れ」:今の月の所に印(5〜9月は出さない)---
-  var month = String(new Date().getMonth() + 1);
+  // --- トップの「入学・進級までの流れ」:2つの切りかえと、今の月の所の印(入学は10〜4月、進級は2〜4月だけ)---
+  // 進級の3月は2つあるので、月の前半(3a)と後半(3b)で分ける
+  var now = new Date(), month = String(now.getMonth() + 1);
+  var half = month + (now.getDate() <= 15 ? "a" : "b");
   document.querySelectorAll("#flow li").forEach(function (li) {
-    if (li.dataset.m.split(",").indexOf(month) >= 0) li.className = "now";
+    var m = li.dataset.m.split(",");
+    if (m.indexOf(month) >= 0 || m.indexOf(half) >= 0) li.className = "now";
   });
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("#flow [data-show]"));
+  function choose(name) {
+    tabs.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.show === name ? "true" : "false"); });
+    document.querySelectorAll("#flow [data-flow]").forEach(function (f) { f.hidden = f.dataset.flow !== name; });
+  }
+  if (tabs.length) {
+    tabs[0].parentNode.hidden = false;
+    document.getElementById("flow").className = "tabbed";
+    tabs.forEach(function (b) { b.addEventListener("click", function () { choose(b.dataset.show); }); });
+    choose(tabs[0].dataset.show);
+  }
 
   var guide = document.querySelector("[data-guide]");
   if (!guide) return;

@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% from "_talk.html" import talk, icon with context %}
+{% block head %}{% if sim %}<link rel="stylesheet" href="{{ root }}static/sim.css">
+{% endif %}{% endblock %}
 {% block main %}
 {# check: false の組は、印を付けない一覧(値段や店の例)。facts は3つに決まらない組で使う #}
 {% set total = g.groups | rejectattr("check", "defined") | map(attribute="entries") | map("length") | sum %}
@@ -8,7 +10,7 @@
   {{ talk(g.slug, g.title) }}
   {% if has_links or preview %}<p class="guide-note ad-note">「楽天市場で探す」は広告</p>{% endif %}
 {% set ns = namespace(shown=false) %}
-  {% for grp in g.groups %}
+  {% for grp in g.groups if preview or not grp.needs_link or grp.entries | rejectattr("rakuten_url") | list | length == 0 %}
   {% set check = grp.check is not defined %}
   {% set gi = loop.index %}
   {% if check and not ns.shown %}
@@ -44,5 +46,38 @@
   {% endif %}
   <p class="guide-note">更新日:{{ g.updated }}</p>
 </article>
+{% if sim %}
+<section class="guide sim" data-sim>
+  <h2>金額シミュレーター(買う物の合計)</h2>
+  <p class="guide-note">上の一覧の印とは別です。買う物にチェックを入れると、金額の欄が開いて、合計に入ります。</p>
+  <p class="guide-note">はじめの金額は、目安のまん中あたりです。丸いつまみを動かすか、数字を書きかえて、店の値段に変えられます。線の青い所は、目安です。袋だけ・鉛筆だけ・ノート1冊分など、一部だけの金額の物もあります。</p>
+  <p class="guide-note">「まとめ買いお得」は、楽天市場の送料こみの値段でくらべた印です。くらべ方は下に書いています。</p>
+  <noscript><p class="guide-note">この道具を使うには、ブラウザの JavaScript を使える設定にしてください。</p></noscript>
+  <ul class="sim-list">
+  {% for r in sim.rows %}
+    {% set id = "s%d" % loop.index %}
+    <li{% if r.range %} data-lo="{{ r.range[0] }}" data-hi="{{ r.range[1] }}"{% endif %}>
+      <label class="sim-buy"><input type="checkbox" autocomplete="off" data-buy> <span class="ic" aria-hidden="true">{{ icon(r.name) }}</span> <span><b>{{ r.name }}</b>{% if r.bulk %} <em>まとめ買いお得</em>{% endif %}<small>{{ r.text }}</small></span></label>
+      {% if r.bulk %}{% set b = r.bulk %}<p class="sim-bulk"><small>楽天市場・送料こみ</small> 1{{ b.unit }}だけ買うと 約{{ "{:,}".format(b.one_mid) }}円 <span>→ {{ b.count }}{{ b.unit }}セットだと 1{{ b.unit }} <b>約{{ "{:,}".format(b.per_mid) }}円</b></span></p>{% endif %}
+      <div data-body hidden>
+        <p class="sim-yen"><label for="{{ id }}">金額</label> <span><input id="{{ id }}" type="text" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="{{ id }}-err"{% if r.range %} value="{{ "{:,}".format(r.start) }}" data-guess="1"{% else %} placeholder="分かったら"{% endif %}> 円</span></p>
+        <p class="sim-err" id="{{ id }}-err"></p>
+        {% if r.range %}<div class="slide" data-slide><input type="range" autocomplete="off" min="0" max="18000" step="50" value="0" aria-label="{{ r.name }}の金額をつまみで動かす"><p aria-hidden="true"><span data-min></span><span data-max></span></p></div>{% endif %}
+      </div>
+    </li>
+  {% endfor %}
+  </ul>
+  <div class="sim-total" aria-live="polite"><p><span>買う物 <b id="sim-count">0</b>つの合計</span> <b id="sim-sum">—</b></p><p id="sim-msg">買う物にチェックを入れると、合計が出ます。</p></div>
+  <p class="guide-note">入れた数字は、保存も送信もしません。</p>
+  <h3>「まとめ買いお得」の印について</h3>
+  <p class="guide-note">{{ sim.checked }}に、楽天市場の検索結果の最初のほうに出た品物の値段(送料こみ)を、1つあたりにしてくらべました。上の金額は、見た値段を順にならべたまん中です。セットのまん中が、1つだけ買うときのいちばん低い値段より低かった物にだけ、印を付けています。</p>
+  <ul class="sim-src">
+  {% for b in sim.bulk %}
+    <li>{{ b.name }}:1{{ b.unit }}だけ 約{{ "{:,}".format(b.one_range[0]) }}〜{{ "{:,}".format(b.one_range[1]) }}円({{ b.n_one }}件)、{{ b.count }}{{ b.unit }}セット 1{{ b.unit }}あたり 約{{ "{:,}".format(b.per_range[0]) }}〜{{ "{:,}".format(b.per_range[1]) }}円({{ b.n_set }}件)</li>
+  {% endfor %}
+  </ul>
+  <p class="guide-note">素材や柄がちがう品物もまざっています。セットのほうが高い品物もあり、いつも安くなるわけではありません。1つずつでも、同じ店でまとめて買うと送料が1回分になり、差は小さくなります。使う数だけ買うほうが、合計は低いこともあります。</p>
+</section>
+{% endif %}
 {% endblock %}
-{% block script %}<script src="{{ root }}static/guide.js" defer></script>{% endblock %}
+{% block script %}{% if sim %}<script src="{{ root }}static/tool.js" defer></script><script src="{{ root }}static/sim.js" defer></script>{% endif %}<script src="{{ root }}static/guide.js" defer></script>{% endblock %}

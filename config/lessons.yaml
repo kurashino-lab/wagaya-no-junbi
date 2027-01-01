@@ -7,7 +7,7 @@ title: 習い事の総額シミュレーター
 nav_name: 習い事の総額
 door: {text: "続けるといくら?", icon: "🎹", color: c-blue}
 description: 子どもごとに習い事・月謝・習う期間を入れて、合計を出します。発表会や道具のお金も足せます。兄弟の分もまとめて計算できます。
-updated: "2027-01-01"
+updated: "2027-01-02"
 grades: [0歳, 1歳, 2歳, 年少, 年中, 年長, 小1, 小2, 小3, 小4, 小5, 小6, 中1, 中2, 中3, 高1, 高2, 高3]   # 1つが1年分
 start: [小1, 小3]   # 最初に入れておく期間
 juku:   # 塾だけは、学校の段階ごとに月謝の欄を分ける。years = 学年ごとの、塾代を払った人だけの平均(年額・千円。公立)
@@ -33,3 +33,13 @@ lessons:   # 月謝 [低い, 高い]。週1回と書いてあるのは DIME の�
   - {name: 習字, fee: {rakuten: [2000, 4000], dime: [7000, 7000], allabout: [6000, 8000]}}
   - {name: そろばん, fee: {rakuten: [5000, 10000], dime: [8000, 8000], allabout: [6000, 8000]}}
   - {name: プログラミング, fee: {rakuten: [7000, 12000]}}
+goods:   # 「習い事で使う物」(合計の下。えらんだ習い事の分だけ出す)。楽天の検索結果へのリンクだけで、商品はすすめない
+  # 体操・ダンス・空手・剣道は、教室で決まった服や道具を買うことが多いので、出さない。rakuten_url が null の行は、公開のページに出ない
+  - {lesson: 水泳, name: 水泳バッグ, link_word: 水泳バッグ 子供, rakuten_url: "https://a.r10.to/heWB0K"}
+  - {lesson: サッカー, name: サッカーボール, link_word: サッカーボール 子供, rakuten_url: "https://a.r10.to/hP6sir"}
+  - {lesson: ピアノ, name: ピアノの楽譜, link_word: ピアノ 楽譜 子供, rakuten_url: "https://a.r10.to/hPZZt5"}
+  - {lesson: 英会話, name: 子どもの英語の本, link_word: 子供 英語 絵本, rakuten_url: "https://a.r10.to/hP1K3Y"}
+  - {lesson: 習字, name: 習字道具, link_word: 習字セット, rakuten_url: "https://a.r10.to/h9StwR"}
+  - {lesson: そろばん, name: そろばん, link_word: そろばん 子供, rakuten_url: "https://a.r10.to/hPqly4"}
+  - {lesson: プログラミング, name: プログラミングの本, link_word: 子供 プログラミング 本, rakuten_url: "https://a.r10.to/h8PBXe"}
+  - {lesson: 塾, name: ドリル・参考書, link_word: ドリル 参考書, rakuten_url: "https://a.r10.to/hgxSKd"}

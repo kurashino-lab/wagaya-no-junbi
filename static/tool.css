@@ -41,6 +41,15 @@
 @media (max-width:350px) { .ls-kid .tile span { font-size:11.5px; } }
 #ls-sums:not(:has(p:not([hidden]))) + .main-sum { margin-top:0; padding-top:0; border-top:0; }
 .ls-nb { white-space:nowrap; }
+@media print { .ls-goods { display:none; } }
+.ls-goods h2 { margin:18px 0 4px; }
+.ls-goods ul { list-style:none; margin:0 0 8px; padding:0; }
+.ls-goods li { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:56px; padding:6px 0; border-bottom:1px solid var(--line); font-weight:700; }
+.ls-goods li[hidden] { display:none; }
+.ls-goods li i { font-style:normal; }
+.ls-goods small { display:block; font-size:12px; font-weight:400; color:var(--muted); }
+.ls-goods .entry-link, .ls-goods .link-slot { flex:none; font-size:13px; padding:8px 10px; border:2px solid var(--accent); border-radius:10px; font-weight:900; text-decoration:none; }
+.ls-goods .link-slot { border:1px dashed #b06a00; color:#7a4a00; background:#fffaf0; }
 .ls-peak { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0 10px; margin:0; font-weight:700; }
 .ls-peak small { display:block; font-size:12px; }
 .ls-peak b { margin-left:auto; font-size:19px; }
@@ -201,3 +210,14 @@
   .more > summary { display:none; }
 }
 @media print { .ls-kid[hidden]:not(.off) { display:block; } .tool-line[data-other] { display:none; } .ls-extra summary { display:none; } }   /* 紙には、全員の分を出す */
+
+/* 費用:低め・中くらい・高め */
+.tile-group h3 { margin:12px 0 8px; font-size:15px; }
+.cost-row { margin:10px 0; padding:4px 10px 10px; background:#fff; border:2px solid var(--line); border-radius:14px; }
+.cost-row .tool-line { font-weight:700; }
+.cost-row .tool-line small { font-weight:400; }
+.cost-row .seg label { min-height:46px; font-size:13.5px; border-width:2px; border-radius:10px; }
+#cost-all { margin-bottom:12px; }
+[data-cost] .more .buy { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 10px; margin:6px 0; font-size:14px; text-align:left; }
+[data-cost] .more .entry-link { display:inline-flex; align-items:center; min-height:42px; margin-left:auto; }
+@media print { .cost-amounts { display:none; } [data-cost] .tool-about ul, [data-cost] .tool-about .guide-note { font-size:11px; line-height:1.4; } [data-cost] .tool-about li { margin:2px 0; } }

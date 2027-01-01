@@ -121,6 +121,54 @@ class LessonsCalcTest(unittest.TestCase):
                   [[shou, 0, 0], [shou, 0, 2], [shou, 3, 5], [shou, 0, 5], [chuu, 0, 2], [chuu, 2, 2], [[85] * 6, 0, 5]])
         self.assertEqual(got, [8900, 10400, 21900, 16200, 28300, 39600, 7100])      # 8,917 10,417 21,944 16,181 28,278 39,583 7,083
 
+    def test_slider(self):
+        """つまみの幅:目安の低いほうの半分〜高いほうの1.5倍。最初の金額は、どれも幅の中で、刻みに合う"""
+        lo_hi = [[4000, 10000], [8000, 8000], [5000, 7000], [7000, 12000], [7100, 7100], [8900, 26200], [26800, 42100]]
+        got = run("console.log(JSON.stringify(q.map(x=>N.span(...x))))", lo_hi)
+        self.assertEqual([(g["min"], g["max"], g["step"]) for g in got],
+                         [(2000, 15000, 500), (4000, 12000, 500), (2500, 10500, 500), (3500, 18000, 500), (3500, 11000, 500),
+                          (4000, 40000, 1000), (13000, 64000, 1000)])
+        with tempfile.TemporaryDirectory() as tmp:
+            build_guides(Path(tmp), preview=True)
+            html = (Path(tmp) / "lessons/index.html").read_text("utf-8")
+        tiles = [tuple(map(int, t)) for t in re.findall(r'data-lo="(\d+)" data-hi="(\d+)" data-mid="(\d+)"', html)]
+        for (lo, hi, mid), s in zip(tiles, run("console.log(JSON.stringify(q.map(x=>N.span(x[0],x[1]))))", tiles)):
+            self.assertTrue(s["min"] < lo <= mid <= hi < s["max"] and (mid - s["min"]) % s["step"] == 0, (lo, hi, mid, s))
+        self.assertEqual((len(tiles), html.count('type="range"'), html.count("data-slide")), (10, 5, 5))      # 月謝1+塾4
+
+    def test_sim_sum(self):
+        code = "const M=require(S+'/sim.js');console.log(JSON.stringify([q.map(x=>M.sum(x)),[[130,480],[1000,2000],[5500,5500],[4000,10400],[3000,8500]].map(x=>N.span(...x,true))]))"
+        got, spans = run(code, [[], [{"text": "1,500", "guess": True}, {"text": "３００円", "guess": False}], [{"text": "", "guess": False}, {"text": "abc", "guess": False}, {"text": "200", "guess": False}]])
+        self.assertEqual(got, [{"total": 0, "about": False, "empty": 0, "bad": []}, {"total": 1800, "about": True, "empty": 0, "bad": []},
+                               {"total": 200, "about": False, "empty": 1, "bad": [1]}])
+        self.assertEqual([(s["min"], s["max"], s["step"]) for s in spans], [(50, 750, 50), (500, 3000, 100), (2700, 8300, 100), (2000, 16000, 500), (1500, 13000, 500)])
+
+    def test_goods(self):
+        """使う物:リンクがない行は公開のページに出ない。リンクを入れると、広告の印つきで出る。よその URL は止める"""
+        import shutil
+        import yaml
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for d in ("templates", "static", "config"):
+                shutil.copytree(ROOT / d, root / d)
+            f = root / "config/lessons.yaml"
+            c = yaml.safe_load(f.read_text("utf-8"))
+
+            def page(url, preview=False):
+                for x in c["goods"]:
+                    x["rakuten_url"] = None
+                c["goods"][0]["rakuten_url"] = url
+                f.write_text(yaml.safe_dump(c, allow_unicode=True), "utf-8")
+                build_guides(root / "out", root, preview=preview)
+                return (root / "out/lessons/index.html").read_text("utf-8")
+            self.assertNotIn("ls-goods", page(None))
+            html = page("https://a.r10.to/test")
+            self.assertEqual((html.count("data-for="), html.count('rel="sponsored noopener"'), html.count("「楽天市場で探す」は広告")), (1, 1, 1))
+            self.assertNotIn("link-slot", html)
+            self.assertEqual(page(None, True).count('class="link-slot"'), 8)
+            with self.assertRaises(ValueError):
+                page("https://example.com/x")
+
     def test_page(self):
         with tempfile.TemporaryDirectory() as tmp:
             build_guides(Path(tmp), preview=True)
@@ -145,23 +193,23 @@ class LessonsCalcTest(unittest.TestCase):
 
 @unittest.skipUnless(NODE, "Node.js がない")
 class FlowMonthTest(unittest.TestCase):
-    """トップの「入学までの流れ」:guide.js を月を変えて動かし、今の月の所だけに印が付くか見る。"""
+    """トップの「入学・進級までの流れ」:guide.js を日を変えて動かし、今の時期の所だけに印が付くか見る。切りかえも見る。"""
 
     def test_mark_moves_with_month(self):
         html = (ROOT / "templates/index_guides.html").read_text("utf-8")
-        months = re.findall(r'<li data-m="([\d,]+)">', html)
+        months = re.findall(r'<li data-m="([^"]+)">', html)
         code = ("const src=require('fs').readFileSync(S+'/guide.js','utf8');"
                 "console.log(JSON.stringify(q.days.map(t=>{const li=q.months.map(m=>({dataset:{m:m},className:''}));"
-                "const doc={querySelectorAll:()=>li,querySelector:()=>null};"
+                "const doc={querySelectorAll:s=>s==='#flow li'?li:[],querySelector:()=>null};"
                 "class D extends Date{constructor(){super(t)}}"
                 "new Function('document','Date',src)(doc,D);return li.map(x=>x.className==='now')})))")
-        # 年をまたぐ日と、月の変わり目(時差で日がずれないよう、昼の12時で見る)
-        want = {"2026-12-31": 0, "2027-01-01": 0, "2027-01-31": 0, "2027-02-01": 1, "2027-03-01": 2, "2027-04-01": 3,
-                "2027-05-01": None, "2027-09-30": None, "2027-10-01": 0}
+        # 年をまたぐ日と、月の変わり目(時差で日がずれないよう、昼の12時で見る)。(入学の何番目, 進級の何番目)
+        want = {"2026-12-31": (0, None), "2027-01-31": (0, None), "2027-02-01": (1, 0), "2027-03-01": (2, 1), "2027-03-15": (2, 1),
+                "2027-03-16": (2, 2), "2027-03-31": (2, 2), "2027-04-01": (3, 3), "2027-05-01": (None, None), "2027-09-30": (None, None), "2027-10-01": (0, None)}
         got = run(code, {"months": months, "days": [d + "T12:00:00" for d in want]})
-        self.assertEqual(len(months), 4)
-        for (day, i), marks in zip(want.items(), got):
-            self.assertEqual(marks, [n == i for n in range(4)], day)
+        self.assertEqual(len(months), 8)
+        for (day, (a, b)), marks in zip(want.items(), got):
+            self.assertEqual(marks, [n == a for n in range(4)] + [n == b for n in range(4)], day)
 
 
 @unittest.skipUnless(NODE, "Node.js がない")

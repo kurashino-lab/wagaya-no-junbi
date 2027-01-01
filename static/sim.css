@@ -1,0 +1,29 @@
+/* 買う物の合計(入園準備・進級準備の下) */
+.sim { margin-top:32px; padding-top:8px; border-top:3px dashed var(--line); }
+.sim h3 { margin:18px 4px 4px; font-size:15px; }
+.sim-list { list-style:none; margin:8px 0; padding:2px 10px; background:#fff; border:3px solid #2873c0; border-radius:16px; }
+.sim-list > li { padding:8px 0; border-top:2px solid #e8edf3; }
+.sim-list > li:first-child { border-top:0; }
+.sim-list > li:has([data-buy]:checked) { background:#eef5fc; }
+.sim-buy { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; }
+.sim-buy input { flex:none; width:24px; height:24px; accent-color:#2873c0; }
+.sim-buy .ic { flex:none; width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; border-radius:10px; background:#e8f1fb; font-size:21px; }
+.sim-buy .ic img { width:26px; height:26px; }
+.sim-buy b { font-size:16px; font-weight:900; }
+.sim-buy em { display:inline-block; padding:1px 8px; background:#a34a0c; color:#fff; border-radius:99px; font-size:12px; font-style:normal; font-weight:900; white-space:nowrap; }
+.sim-buy small { display:block; font-size:13px; font-weight:700; color:var(--muted); }
+.sim-bulk { margin:2px 0 4px 76px; font-size:13px; font-weight:700; line-height:1.5; }
+.sim-bulk small { display:block; font-size:12px; color:var(--muted); }
+.sim-bulk span { display:inline-block; }
+.sim-bulk b { color:#a34a0c; font-size:15px; }
+.sim-yen { display:flex; justify-content:space-between; align-items:center; margin:6px 0 0; font-weight:700; }
+.sim-yen input { width:6.8em; min-height:44px; font:inherit; font-size:16px; padding:5px 7px; text-align:right; border:1px solid #999; border-radius:6px; background:#fff; }   /* 16px未満はiPhoneで拡大される */
+.sim-yen input[aria-invalid="true"] { border:2px solid #8a1c1c; }
+.sim-err { margin:4px 0; font-size:13px; font-weight:600; color:#8a1c1c; }
+.sim-err:empty, #sim-msg:empty { display:none; }
+.sim-total { position:sticky; bottom:0; z-index:2; margin:10px 0; padding:10px 14px; background:var(--navy); color:#fff; border-radius:16px; }
+.sim-total p { margin:0; font-size:13px; }
+.sim-total p:first-child { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 10px; font-size:15px; font-weight:900; }
+#sim-sum { font-size:24px; color:#ffd977; white-space:nowrap; }
+.sim-src { margin:0; padding-left:20px; font-size:13px; color:var(--muted); }
+@media print { .sim { display:none; } }

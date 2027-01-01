@@ -59,6 +59,8 @@
   var list = function (el, q) { return Array.prototype.slice.call(el.querySelectorAll(q)); };
   function el(card, f) { return card.querySelector('[data-f="' + f + '"]'); }
   var tabs = list($("ls-tabs"), "label"), outs = list($("ls-sums"), "p");
+  // 目安のない「ほかの習い事」のつまみは、0円から、ほかの習い事でいちばん高い所まで
+  var top = Math.max.apply(null, list($("ls-kid").content, "[data-hi]").map(function (t) { return N.span(Number(t.dataset.lo), Number(t.dataset.hi)).max; }));
   // 人数を減らしたり習い事を外したりしても、欄は残す。もどしたときに、入れた金額もそのまま出る
   var kids = tabs.map(function (tab, k) {
     $("ls-kids").appendChild($("ls-kid").content.cloneNode(true));
@@ -77,10 +79,19 @@
         card.querySelector("[data-other]").hidden = true;
       }
       var fees = list(card, "[data-fee]").map(function (box) {
-        var span = box.dataset.fee.split("-").map(Number), input = box.querySelector("input"), m = tile.dataset.mid, years = box.dataset.grades;
+        var ages = box.dataset.fee.split("-").map(Number), input = box.querySelector("input"), m = tile.dataset.mid, years = box.dataset.grades;
         if (m) input.value = Number(m).toLocaleString("ja-JP");
         if (m || years) input.dataset.guess = "1";
-        return { box: box, input: input, years: years && years.split(",").map(Number), f: input.dataset.f, from: span[0], to: span[1] };
+        var x = { box: box, input: input, years: years && years.split(",").map(Number), f: input.dataset.f, from: ages[0], to: ages[1] };
+        var each = x.years && x.years.map(function (y, i) { return usual(x.years, i, i); });
+        var range = each ? N.span(Math.min.apply(null, each), Math.max.apply(null, each))
+          : m ? N.span(Number(tile.dataset.lo), Number(tile.dataset.hi)) : { min: 0, max: top, step: 500 };
+        x.slide = N.slider(box.querySelector("[data-slide]"), range, function (n) {       // 数字の欄に入れる。合計は、この後の refresh が出す
+          input.value = n.toLocaleString("ja-JP");
+          if (input.dataset.guess) input.dataset.guess = "";
+        });
+        if (m) x.slide.mark(Number(tile.dataset.lo), Number(tile.dataset.hi));
+        return x;
       });
       var fields = fees.map(function (x) { return x.f; }).concat(EXTRA);
       fields.forEach(function (f) {
@@ -117,7 +128,9 @@
             var m = usual(x.years, Math.max(c.from, x.from) - x.from, Math.min(c.to, x.to) - x.from);
             x.box.querySelector("[data-hint]").textContent = "1か月の目安 " + N.yen(m, m, true);
             if (x.input.dataset.guess === "1") x.input.value = m.toLocaleString("ja-JP");
+            x.slide.mark(m, m);
           }
+          x.slide.show(x.input.value);
           return { f: x.f, text: x.input.value, guess: x.input.dataset.guess === "1", from: x.from, to: x.to };
         });
         r.card.querySelector("legend").textContent = el(r.card, "name").value.trim() || r.tile.value;
@@ -154,6 +167,12 @@
       p.querySelector("b").textContent = N.yen(s.peak, s.peak, s.about);
       p.querySelector("small").textContent = "いちばん多いとき(" + when + ")";
     });
+    if ($("ls-goods")) {       // 習い事で使う物:だれかがえらんだ習い事の分だけ出す
+      var names = {}, any = false;
+      used.slice(0, n).forEach(function (rows) { rows.forEach(function (row) { names[row.tile.value] = true; }); });
+      list($("ls-goods"), "[data-for]").forEach(function (li) { li.hidden = !names[li.dataset.for]; any = any || !li.hidden; });
+      $("ls-goods").hidden = !any;
+    }
     $("ls-total").textContent = r.count ? N.yen(r.total, r.total, r.about) : "—";
     $("ls-total-name").textContent = n === 1 ? "ぜんぶの合計" : "家族みんなの合計";
     var notes = [[r.bad, "読み取れない金額"], [r.noFee, "月謝が空の習い事"]].filter(function (x) { return x[0].length; }).map(function (x) {

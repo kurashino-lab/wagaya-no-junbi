@@ -22,7 +22,7 @@ import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from .history import load_series
-from .cost import cost_page, lessons_page
+from .cost import cost_page, lessons_page, sim_page
 from .rank import Ranking, rank_item
 from .trend import merge_today, trend_chart
 
@@ -45,13 +45,16 @@ SITE = {
 
 GUIDES_DESCRIPTION = "小学校の入学準備・進級準備のチェックリストと、費用・習い事・宿題・ます計算の無料の道具。登録なしで使えます。"
 
-TOOLS = ("cost", "lessons", "homework", "masu")   # 道具のページ(config/<名前>.yaml、templates/<名前>.html、static/<名前>.js)
+TOOLS = ("cost", "lessons", "masu", "homework")   # 道具のページ(config/<名前>.yaml、templates/<名前>.html、static/<名前>.js)
 
-# 読みものだけのサイトのトップの入口(1つあたり計算と道具は、下の「べんりな道具」に出す)
+TOOL_GROUPS = (("お金の道具", ("cost", "lessons")), ("おうち学習の道具", ("masu", "homework")))   # トップの「べんりな道具」のくくり
+
+# 読みものだけのサイトのトップの入口(道具は、下の「べんりな道具」に出す)。
+# 1つあたり計算(calc/)は、トップとページ一覧からは外した(2027-01-02)。ページは残してある
 TOP_DOORS = [
-    {"href": "guides/nyuen/", "name": "入園準備", "text": "年齢ごとに使う物", "icon": "🐣", "color": "c-blue"},
-    {"href": "guides/nyugaku/", "name": "入学準備", "text": "いつ・いくらで買うか", "icon": "🎒", "color": "c-orange"},
-    {"href": "guides/shinkyu/", "name": "進級準備", "text": "見直す物と、買い足す物", "icon": "📚", "color": "c-green"},
+    {"href": "guides/nyuen/", "name": "入園準備", "text": "年齢ごとの物", "icon": "🐣", "color": "c-blue"},
+    {"href": "guides/nyugaku/", "name": "入学準備", "text": "いつ・いくら", "icon": "🎒", "color": "c-orange"},
+    {"href": "guides/shinkyu/", "name": "進級準備", "text": "見直す物", "icon": "📚", "color": "c-green"},
 ]
 
 
@@ -173,6 +176,7 @@ def build_guides(out: Path, root: Path = ROOT, preview: bool = False) -> list[di
     _write(out / "index.html", env.get_template("index_guides.html").render(
         **common, root="./", path="", page_title="入園準備・小学校の入学準備・進級準備" if has_nyuen else "小学校の入学準備・進級準備",
         has_nyuen=has_nyuen, top_title="入園・入学・進級の準備" if has_nyuen else "小学生の準備と買い物",
+        tool_groups=[{"name": n, "tools": ts} for n, slugs in TOOL_GROUPS if (ts := [t for s in slugs for t in common["tools"] if t["slug"] == s])],
         doors=[d for d in TOP_DOORS if d["href"] in {f"guides/{g['slug']}/" for g in guides}]))
     _write(out / "about" / "index.html", env.get_template("about_guides.html").render(
         **common, root="../", path="about/", page_title="このサイトについて", og_title="わが家のじゅんびについて", page_description="このサイトの運営者、一覧と値段の目安の作り方、広告(PR)、免責事項の説明です。",
@@ -181,13 +185,17 @@ def build_guides(out: Path, root: Path = ROOT, preview: bool = False) -> list[di
     _write(out / "404.html", env.get_template("404.html").render(**common, root="/", page_title="ページが見つかりません"))
     for g in guides:
         _write(out / "guides" / g["slug"] / "index.html", _guide_template(env, g).render(
-            **common, root="../../", path=f"guides/{g['slug']}/", page_title=g.get("search_title") or g["title"], og_title=g["title"], g=g))
+            **common, root="../../", path=f"guides/{g['slug']}/", page_title=g.get("search_title") or g["title"], og_title=g["title"], g=g,
+            sim=sim_page(g, yaml.safe_load((root / "config/bulk.yaml").read_text("utf-8"))) if g.get("sim") else None))
     _write(out / "calc" / "index.html", env.get_template("calc.html").render(
         **common, root="../", path="calc/", page_title="1つあたり計算", page_description="2つの商品の値段・送料・数を入れると、1つあたりの値段と差が出る計算のページです。"))
     for name, c in tools.items():
         if name == "cost":
             data = cost_page(c, next(g for g in guides if g["slug"] == "nyugaku"))
         else:
+            for x in c.get("goods", []):       # 楽天のリンクの決まりは、読みものと同じ
+                if x["rakuten_url"] and not x["rakuten_url"].startswith(GUIDE_LINK_PREFIX):
+                    raise ValueError(f"{x['name']}: rakuten_url は {GUIDE_LINK_PREFIX} で始まるものだけ使えます")
             data = lessons_page(c) if name == "lessons" else {"c": c}
         _write(out / name / "index.html", env.get_template(f"{name}.html").render(
             **common, root="../", path=f"{name}/", page_title=c.get("search_title") or c["title"], og_title=c["title"],

@@ -7,7 +7,7 @@ layout: short
 description: 保育園・幼稚園の入園で使う物を、0〜2歳と3歳ごろからに分けて、枚数の例と値段の目安つきで1品目1行にまとめています。
 title: 保育園・幼稚園の入園準備チェックリスト
 nav_name: 入園準備
-updated: "2026-12-31"
+updated: "2027-01-02"
 basis: 品目と枚数は、5つの市(大津市・刈谷市・鯖江市・瀬戸市・日野市)が公開している保育園・こども園などの持ち物の案内と、幼稚園の入園準備の記事2本をもとにしています。
 price_note: 値段は、2026年12月に楽天市場の表示を見て書いた目安です。品物や店で変わり、送料がかかることもあります。持ち物は園と年齢で違うため、園の案内を優先してください。
 groups:
@@ -41,3 +41,13 @@ groups:
       - {name: 制服・体操服・スモック, link: none, when: サイズを測ってから, school: 園指定が多い, price: 値段も案内で, rakuten_url: null}
       - {name: 連絡帳, link: none, when: 案内を見てから, school: 園で用意することも, price: 値段も案内で, rakuten_url: null}
       - {name: はさみ・クレヨン, link: none, when: 入ってから買う園も, school: 年中からの園も, price: 値段も案内で, rakuten_url: null}
+  - name: 入園の前に読む本
+    note: 持ち物ではありません。図書館で借りられる本もあります。リンクは、楽天市場の本の検索の結果が開きます。
+    check: false         # 印を付けない一覧
+    needs_link: true     # リンクが全部そろうまでは、公開のページに出さない
+    entries:
+      - {name: 入園の絵本, link: search, link_word: 入園 絵本, facts: [子どもと読む, 園の生活の話など], rakuten_url: "https://a.r10.to/hPiJQ2"}
+      - {name: トイレの絵本, link: search, link_word: トイレ 絵本, facts: [子どもと読む, トイレの練習のころに], rakuten_url: "https://a.r10.to/hFfdJa"}
+      - {name: グッズの作り方の本, link: search, link_word: 入園グッズ 手作り 本, facts: [おうちの人が読む, 袋などを作るとき], rakuten_url: "https://a.r10.to/h5Vjrx"}
+sim:   # ページの下の「買う物の合計」。extra = 上の一覧に名前がない物。値段は bulk.yaml の数字から build が作る
+  extra: [靴下, 肌着]

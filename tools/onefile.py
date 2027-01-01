@@ -9,8 +9,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTE = "確認用。点線の枠は、あとで楽天のリンクになります。戻るときは「わが家のじゅんび」を押します。"
-DESC = "わが家のじゅんびの確認用プレビュー。入学準備・進級準備・1つあたり計算の3つの入口があるトップと、リメイクを含む各ページを見られる。点線の枠は、あとで商品リンクを入れる場所。"
+NOTE = "確認用。点線の枠は、あとで楽天のリンクになります。実線のボタンは本物の広告なので、押さないでください。戻るときは「わが家のじゅんび」を押します。"
+DESC = "わが家のじゅんびの確認用プレビュー。入園・入学・進級の準備と4つの道具の入口があるトップと、リメイクを含む各ページを見られる。点線の枠は、あとで商品リンクを入れる場所。"
 
 
 def key(path: str) -> str:
@@ -46,7 +46,8 @@ def main(src: str, out: str, start: str = "top") -> None:
     css, js = ((ROOT / "static" / n).read_text("utf-8") for n in ("style.css", "guide.js"))
     css += (ROOT / "static/look.css").read_text("utf-8")
     css += (ROOT / "static/tool.css").read_text("utf-8")
-    js += "".join("\n" + (ROOT / "static" / f"{n}.js").read_text("utf-8") for n in ("cost", "lessons", "homework", "masu"))
+    css += (ROOT / "static/sim.css").read_text("utf-8")
+    js += "".join("\n" + (ROOT / "static" / f"{n}.js").read_text("utf-8") for n in ("cost", "lessons", "homework", "masu", "sim"))
     common = (ROOT / "static/tool.js").read_text("utf-8")
     Path(out).write_text(f"""<!DOCTYPE html>
 <html lang="ja">

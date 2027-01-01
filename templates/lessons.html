@@ -6,6 +6,9 @@
         <label class="tool-line"><span>{{ label }}<small>{{ note }}</small></span> <span class="tool-in"><input type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder=" " data-f="{{ f }}"> 円</span></label>
         <p class="tool-error" data-err="{{ f }}"></p>
 {% endmacro %}
+{% macro slider(label) %}
+        <div class="slide" data-slide><input type="range" autocomplete="off" min="0" max="18000" step="500" value="0" aria-label="{{ label }}をつまみで動かす"><p aria-hidden="true"><span data-min></span><span data-max></span></p></div>
+{% endmacro %}
 {% block main %}
 <article class="guide short tool c-blue" data-lessons>
   {{ talk("lessons", c.title) }}
@@ -29,7 +32,7 @@
         <label class="tile"><input type="checkbox" autocomplete="off" value="ほかの習い事2"><i aria-hidden="true">🎯</i><span>ほかの習い事2</span><small>金額を入れる</small></label>
       </div>
       <div data-fees hidden>
-        <p class="guide-note ls-note">月謝には、目安の金額が入っています。教室の金額に書きかえられます。<br>期間は、仮に小1〜小3にしています。もう習っているなら、これからの学年だけで計算することもできます。</p>
+        <p class="guide-note ls-note">月謝には、目安の金額が入っています。丸いつまみを左右に動かすか、数字を書きかえて、教室の金額に変えられます。線の青い所は、目安です。はじめは、つまみもそこにあります。<br>期間は、仮に小1〜小3にしています。もう習っているなら、これからの学年だけで計算することもできます。</p>
         <div data-cards></div>
         <p class="ls-peak" data-peak><span>1か月<small></small></span> <b></b></p>
       </div>
@@ -40,6 +43,7 @@
     {% for s in juku.stages %}
       <div data-fee="{{ s.from }}-{{ s.to }}" data-grades="{{ s.years|join(",") }}">
 {{ field("fee%d" % loop.index, s.name, "<span data-hint></span>"|safe) }}
+{{ slider(s.name + "の塾の月謝") }}
       </div>
     {% endfor %}
       <p class="guide-note ls-note">目安は、えらんだ学年に合わせて変わります。何学年かをえらぶと、ならした金額になるので、中3や高3だけの金額より低く出ます。入会金・講習・教材・交通費も入った金額です。目安のままなら、下の欄に講習や入会金を足すと二重になります。塾の月謝に書きかえたら、講習などは下の欄に入れてください。</p>
@@ -51,6 +55,7 @@
         <label class="tool-line" data-other><span>名前<small>入れなくても計算できます</small></span> <input type="text" class="ls-name" autocomplete="off" maxlength="12" placeholder=" " data-f="name"></label>
         <div data-fee="0-{{ c.grades|length - 1 }}">
 {{ field("fee", "月謝", "<span data-hint></span>"|safe) }}
+{{ slider("月謝") }}
         </div>
       <div class="ls-when"><span>いつから<br>いつまで</span>
         <select autocomplete="off" data-f="from" aria-label="いつから">{% for g in c.grades %}<option value="{{ loop.index0 }}"{% if g == c.start[0] %} selected{% endif %}>{{ g }}</option>{% endfor %}</select> <i>〜</i>
@@ -72,6 +77,20 @@
     <p id="ls-error" class="tool-error"></p>
   </div>
   <p class="tool-buttons"><button type="button" id="ls-print" class="big">印刷する</button></p>
+  {% set shown = c.goods if preview else c.goods | selectattr("rakuten_url") | list %}
+  {% if shown %}
+  <section id="ls-goods" class="ls-goods" hidden>
+    <h2>習い事で使う物</h2>
+    <p class="guide-note ad-note">「楽天市場で探す」は広告</p>
+    <ul>
+    {% for x in shown %}
+      <li data-for="{{ x.lesson }}"><span><i aria-hidden="true">{{ icon(x.lesson) }}</i> {{ x.name }}<small>{{ x.lesson }}</small></span>
+        {% if x.rakuten_url %}<a class="entry-link" href="{{ x.rakuten_url }}" rel="sponsored noopener" target="_blank"><span class="visually-hidden">{{ x.name }}を</span>楽天市場で探す</a>{% else %}<span class="link-slot">楽天市場で探す</span>{% endif %}</li>
+    {% endfor %}
+    </ul>
+    <p class="guide-note">楽天市場の検索の結果が開きます。教室で決まった物を使うこともあります。買う前に教室に確かめてください。この代金は、上の合計に入っていません。</p>
+  </section>
+  {% endif %}
   <section class="tool-about">
     <div class="tool-how">
     <h2>計算のしかた</h2>
@@ -83,6 +102,7 @@
       <li>塾は、小学校に入る前・小学生・中学生・高校生で、べつの金額を入れられます。</li>
       <li>月謝がずっと同じとして計算します。学年や回数で変わることがあります。</li>
       <li>空の欄は、0円で計算します。</li>
+      <li>つまみで動かせるのは、目安の低いほうの半分くらいから、高いほうの1.5倍くらいまでです(塾は、小学生なら小1〜小6の目安から決めています。「ほかの習い事」は0〜18,000円)。それより低い金額や高い金額は、数字で入れてください。</li>
       <li>入れた数字は、保存も送信もしません。ページを閉じたり、ほかのページへ移ったりすると消えます。</li>
     </ul>
     </div>
