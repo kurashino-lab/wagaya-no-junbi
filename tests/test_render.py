@@ -412,10 +412,11 @@ class GuidesOnlyTest(unittest.TestCase):
     def test_pages(self):
         self.assertEqual(set(self.pages), {"index.html", "about/index.html",
                                            "guides/nyuen/index.html", "guides/nyugaku/index.html", "guides/shinkyu/index.html", "calc/index.html", "404.html",
-                                           "cost/index.html", "lessons/index.html", "homework/index.html", "masu/index.html"})
-        top = self.pages["index.html"]        # 入口は、リスト3つと、2つずつの道具4つ
+                                           "cost/index.html", "lessons/index.html", "homework/index.html", "masu/index.html", "shindan/index.html",
+                                           *(f"shindan/{t}/index.html" for t in ("zero", "choi", "shikkari", "yama"))})
+        top = self.pages["index.html"]        # 入口は、しんだん、リスト3つ、2つずつの道具4つ
         main = top[top.find("<main>"):top.find("</main>")]
-        self.assertEqual(re.findall(r'href="([^"]+)"', main), ["guides/nyuen/", "guides/nyugaku/", "guides/shinkyu/", "./cost/", "./lessons/", "./masu/", "./homework/"])
+        self.assertEqual(re.findall(r'href="([^"]+)"', main), ["./shindan/", "guides/nyuen/", "guides/nyugaku/", "guides/shinkyu/", "./cost/", "./lessons/", "./masu/", "./homework/"])
         self.assertEqual(re.findall(r"<h3 class=\"small-head\">(.+?)の道具</h3>", main), ["お金", "おうち学習"])
         self.assertNotIn("wide", main)
         for path, html in self.pages.items():       # 1つあたり計算は、ページだけ残して、どこからもリンクしない
@@ -429,7 +430,7 @@ class GuidesOnlyTest(unittest.TestCase):
                 self.assertNotRegex(html, r"items/|zaitaku|在宅|取得日時|Rakuten Developers|ウェブサービス|API|実質|ランキング|見本ページ|noindex")
                 # 「お得」は、値段の差を確かめた「まとめ買いお得」の印だけ(持ち主の決定 2027-01-02)
                 self.assertNotRegex(html.replace("まとめ買いお得", ""), r"最安|お得|おすすめ|必ず|娘|CEO|COO")
-                if not path.startswith(("guides/", "cost/", "lessons/")):     # 値段の目安を載せるのは、読みものと、費用・習い事の道具だけ
+                if not path.startswith(("guides/", "cost/", "lessons/", "shindan/")):     # 値段の目安を載せるのは、読みものと、費用・習い事の道具だけ
                     self.assertNotRegex(html, r"\d[\d,]*円")
                 self.assertGreater(html.find(SITE["pr_text"]), 0)
                 self.assertLess(html.find(SITE["pr_text"]), html.find("<main>"))
@@ -535,14 +536,15 @@ class GuidesOnlyTest(unittest.TestCase):
         locs = re.findall(r"<loc>([^<]+)</loc>", (self.out / "sitemap.xml").read_text("utf-8"))
         self.assertEqual((self.out / "robots.txt").read_text("utf-8"),
                          "User-agent: *\nAllow: /\n\nSitemap: https://wagaya-no-junbi.pages.dev/sitemap.xml\n")
-        want = {site + p.removesuffix("index.html") for p in self.pages if p != "404.html"}
+        want = {site + p.removesuffix("index.html") for p in self.pages if p != "404.html" and not p.startswith("shindan/") or p == "shindan/index.html"}
         self.assertEqual((len(locs), set(locs)), (len(want), want))
         for path, html in self.pages.items():
             if path == "404.html":
                 self.assertNotRegex(html, r"og:|canonical")
                 continue
             url = site + path.removesuffix("index.html")
-            self.assertIn(f'<link rel="canonical" href="{url}">', html)
+            main_url = site + "shindan/" if path.startswith("shindan/") else url       # タイプ別のページは、しんだんの本体を正とする
+            self.assertIn(f'<link rel="canonical" href="{main_url}">', html)
             og = dict(re.findall(r'<meta property="(og:[^"]+)" content="([^"]*)">', html))
             self.assertEqual(og["og:url"], url)
             self.assertEqual(og["og:description"], re.search(r'name="description" content="([^"]+)"', html)[1])

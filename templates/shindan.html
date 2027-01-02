@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_talk.html" import talk with context %}
+{% block head %}<link rel="stylesheet" href="{{ root }}static/tool.css">
+<link rel="stylesheet" href="{{ root }}static/shindan.css">
+{% endblock %}
+{% block main %}
+<article class="guide short tool shindan c-purple" data-shindan data-root="{{ root }}" data-url="{{ site.url }}shindan/">
+  {{ talk("shindan", c.title) }}
+  <noscript><p class="guide-note">このしんだんを使うには、ブラウザの JavaScript を使える設定にしてください。リストは <a href="{{ root }}guides/nyuen/">入園準備</a>・<a href="{{ root }}guides/nyugaku/">入学準備</a>・<a href="{{ root }}guides/shinkyu/">進級準備</a> で見られます。</p></noscript>
+  <div id="sd-body"></div>
+  <section class="sd-about">
+    <h2>金額について</h2>
+    <p class="guide-note">金額は目安です。入学の分は<a href="{{ root }}cost/">費用シミュレーター</a>の低め・中くらい・高め、入園と進級の分は<a href="{{ root }}guides/nyuen/">入園準備</a>・<a href="{{ root }}guides/shinkyu/">進級準備</a>のページの目安と同じ数字です。「ノート 1冊」「鉛筆12本」「袋」などと書いてある物は、その分だけの金額です。同じ品目でも、もとにしたページで金額が少し違うことがあります。出どころは、それぞれのページに書いています。</p>
+    <p class="guide-note">値段は2026年12月から2027年1月に見て書いた目安です。品物や店で変わり、送料がかかることもあります。使う物や学年は園や学校で違うため、園や学校の案内を優先してください。</p>
+    <p class="guide-note">えらんだ答えは、保存も送信もしません。答えは結果のURLの # の後ろに入るので、URLを人に送ると、えらんだ答え(年れい・学年、もうある物、予算、習い事など)が相手にも分かります。タイプの名前は、URLの場所の名前に入ります。</p>
+    <p class="guide-note ad-note">「楽天市場で探す」のリンクは広告です。</p>
+    <p class="guide-note">更新日:{{ c.updated }}</p>
+  </section>
+  <script type="application/json" id="sd-data">{{ data | tojson }}</script>
+</article>
+{% endblock %}
+{% block script %}<script src="{{ root }}static/tool.js" defer></script><script src="{{ root }}static/shindan.js" defer></script>{% endblock %}

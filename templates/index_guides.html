@@ -1,8 +1,12 @@
 {% extends "base.html" %}
 {% from "_talk.html" import talk with context %}
+{% block head %}{% if shindan %}<link rel="stylesheet" href="{{ root }}static/shindan.css">
+{% endif %}{% endblock %}
 {% block main %}
 <section class="guide">
   {{ talk("top_nyuen" if has_nyuen else "top", top_title) }}
+  {% if shindan %}<a class="sd-door" href="./shindan/"><i aria-hidden="true">{{ shindan.icon }}</i><span><b>わが家の準備しんだん</b>{{ shindan.text }}</span><em aria-hidden="true">→</em></a>
+  {% endif %}
   <h2>準備のリスト</h2>
   <nav class="cards{{ " three" if doors | length == 3 }}" aria-label="準備のリスト">
     {% for d in doors %}<a class="card {{ d.color }}" href="{{ d.href }}"><span class="ic" aria-hidden="true">{{ d.icon }}</span><b>{{ d.name }}</b><span>{{ d.text }}</span></a>

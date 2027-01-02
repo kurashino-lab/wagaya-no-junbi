@@ -24,6 +24,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from .history import load_series
 from .cost import cost_page, lessons_page, sim_page
 from .rank import Ranking, rank_item
+from .shindan import shindan_page
 from .trend import merge_today, trend_chart
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,7 +46,7 @@ SITE = {
 
 GUIDES_DESCRIPTION = "小学校の入学準備・進級準備のチェックリストと、費用・習い事・宿題・ます計算の無料の道具。登録なしで使えます。"
 
-TOOLS = ("cost", "lessons", "masu", "homework")   # 道具のページ(config/<名前>.yaml、templates/<名前>.html、static/<名前>.js)
+TOOLS = ("cost", "lessons", "masu", "homework", "shindan")   # 道具のページ(config/<名前>.yaml、templates/<名前>.html、static/<名前>.js)
 
 TOOL_GROUPS = (("お金の道具", ("cost", "lessons")), ("おうち学習の道具", ("masu", "homework")))   # トップの「べんりな道具」のくくり
 
@@ -167,6 +168,10 @@ def build_guides(out: Path, root: Path = ROOT, preview: bool = False) -> list[di
             tools[name] = c
         else:
             (out / "static" / f"{name}.js").unlink(missing_ok=True)
+    if "shindan" not in tools:
+        (out / "static/shindan.css").unlink(missing_ok=True)
+        for f in (out / "static").glob("og_shindan*.png"):
+            f.unlink()
     if not tools:
         for f in ("tool.js", "tool.css"):
             (out / "static" / f).unlink(missing_ok=True)
@@ -175,7 +180,7 @@ def build_guides(out: Path, root: Path = ROOT, preview: bool = False) -> list[di
               "guides": [{"slug": g["slug"], "name": g.get("nav_name") or g["title"]} for g in guides]}
     _write(out / "index.html", env.get_template("index_guides.html").render(
         **common, root="./", path="", page_title="入園準備・小学校の入学準備・進級準備" if has_nyuen else "小学校の入学準備・進級準備",
-        has_nyuen=has_nyuen, top_title="入園・入学・進級の準備" if has_nyuen else "小学生の準備と買い物",
+        has_nyuen=has_nyuen, shindan=next((t for t in common["tools"] if t["slug"] == "shindan"), None), top_title="入園・入学・進級の準備" if has_nyuen else "小学生の準備と買い物",
         tool_groups=[{"name": n, "tools": ts} for n, slugs in TOOL_GROUPS if (ts := [t for s in slugs for t in common["tools"] if t["slug"] == s])],
         doors=[d for d in TOP_DOORS if d["href"] in {f"guides/{g['slug']}/" for g in guides}]))
     _write(out / "about" / "index.html", env.get_template("about_guides.html").render(
@@ -192,6 +197,13 @@ def build_guides(out: Path, root: Path = ROOT, preview: bool = False) -> list[di
     for name, c in tools.items():
         if name == "cost":
             data = cost_page(c, next(g for g in guides if g["slug"] == "nyugaku"))
+        elif name == "shindan":
+            data = shindan_page(c, {g["slug"]: g for g in guides}, *(yaml.safe_load((root / f"config/{n}.yaml").read_text("utf-8")) for n in ("cost", "bulk", "lessons")), common["chara"]["icons"])
+            # 結果を送ったときに、タイプの名前と絵のカードが出るページ。中身は shindan/ と同じで、検索には shindan/ だけを知らせる
+            for t in c["types"]:
+                _write(out / name / t["slug"] / "index.html", env.get_template("shindan.html").render(
+                    **common, root="../../", path=f"shindan/{t['slug']}/", canonical="shindan/", og_image=f"og_shindan_{t['slug']}.png", og_alt=t["name"],
+                    page_title=c["title"], og_title=f"「{t['name'].replace(' ', '')}」でした", page_description=c["description"], **data))
         else:
             for x in c.get("goods", []):       # 楽天のリンクの決まりは、読みものと同じ
                 if x["rakuten_url"] and not x["rakuten_url"].startswith(GUIDE_LINK_PREFIX):
@@ -199,7 +211,7 @@ def build_guides(out: Path, root: Path = ROOT, preview: bool = False) -> list[di
             data = lessons_page(c) if name == "lessons" else {"c": c}
         _write(out / name / "index.html", env.get_template(f"{name}.html").render(
             **common, root="../", path=f"{name}/", page_title=c.get("search_title") or c["title"], og_title=c["title"],
-            page_description=c.get("search_description") or c["description"], **data))
+            page_description=c.get("search_description") or c["description"], og_image="og_shindan.png" if name == "shindan" else None, **data))
     if not preview:
         _write_sitemap(out)
         # 検索エンジンに、ページの一覧の場所を知らせる。どのページも、読むのを止めない
@@ -210,6 +222,7 @@ def build_guides(out: Path, root: Path = ROOT, preview: bool = False) -> list[di
 def _write_sitemap(out: Path) -> None:
     """検索エンジンに渡すページの一覧。作ったページから拾うので、足し忘れが起きない(404 は入らない)。"""
     paths = sorted(p.parent.relative_to(out).as_posix() for p in out.rglob("index.html"))
+    paths = [p for p in paths if not p.startswith("shindan/")]      # しんだんのタイプ別のページは、shindan/ と同じ中身
     urls = "".join(f"  <url><loc>{SITE['url']}{'' if p == '.' else p + '/'}</loc></url>\n" for p in paths)
     _write(out / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')

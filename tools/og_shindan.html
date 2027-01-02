@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- 準備しんだんのカードの画像(1200x630)の元。?t=choi などでタイプ別(static/og_shindan_<slug>.png)、何もなければ static/og_shindan.png。
+     直したら、画面なしの撮影(1200x630)で作り直す。大事な物は中央の630pxに入れる -->
+<html lang="ja"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;background:#fff3e2;color:#1d2433;font-family:"BIZ UDPGothic",sans-serif;font-weight:700;border:14px solid #1d2433;position:relative;text-align:center}
+.tag{display:inline-block;margin-top:30px;padding:8px 30px;background:#6b46b0;color:#fff;border-radius:99px;font-size:32px}
+h1{font-size:60px;line-height:1.25;margin-top:12px;white-space:nowrap}
+.sub{font-size:28px;margin-top:6px;color:#a34a0c}
+.pair{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;align-items:flex-end;gap:50px}
+.pair>img{height:210px}
+.heap{font-size:34px;line-height:1.1}.heap img{display:block;height:190px;margin:-8px auto 0}
+</style>
+<body><div class="tag">わが家の準備しんだん</div><h1></h1><p class="sub"></p>
+<div class="pair"><div class="heap"></div><img src="../static/chara/risu_tsukkomi.svg" alt=""></div>
+<script>
+const T={"":["わが家は どのタイプ?","入園・入学・進級の買う物が、えらぶだけで出る",["🎒","👟👜","🧢☂️✏️"]],
+zero:["いまはゼロタイプ","いま買う物は 0こ",[]],choi:["ちょいのせタイプ","買う物は 1〜5こ",["👟","🏷️✏️"]],
+shikkari:["しっかりのせタイプ","買う物は 6〜12こ",["🎒","👟👜","🏷️☂️✏️"]],yama:["山もりタイプ","買う物は 13こ以上",["🎒","👟👜","🏷️☂️✏️","🖌️📗🎵🧵","👕📐🍱🎨📓"]]};
+const t=new URLSearchParams(location.search).get("t")||"",[h,s,r]=T[t];
+document.querySelector("h1").textContent=h;document.querySelector(".sub").textContent=s;
+const b=document.querySelector(".heap");r.forEach(x=>{const d=document.createElement("div");d.textContent=x;b.append(d)});
+const i=new Image();i.src="../static/chara/"+(t==="zero"?"hari_happy":"hari")+".svg";b.append(i);
+</script></body></html>

@@ -9,8 +9,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTE = "確認用。点線の枠は、あとで楽天のリンクになります。実線のボタンは本物の広告なので、押さないでください。戻るときは「わが家のじゅんび」を押します。"
-DESC = "わが家のじゅんびの確認用プレビュー。入園・入学・進級の準備と4つの道具の入口があるトップと、リメイクを含む各ページを見られる。点線の枠は、あとで商品リンクを入れる場所。"
+NOTE = "確認用。点線の枠は、あとで楽天のリンクになります。楽天のボタンは、ここでは押しても開きません。戻るときは「わが家のじゅんび」を押します。"
+DESC = "わが家のじゅんびの確認用プレビュー。入園・入学・進級の準備と、しんだん・4つの道具の入口があるトップと、リメイクを含む各ページを見られる。点線の枠は、あとで商品リンクを入れる場所。"
 
 
 def key(path: str) -> str:
@@ -19,7 +19,7 @@ def key(path: str) -> str:
 
 def page(html: str) -> str:
     body = html[html.index(">", html.index("<body")) + 1:html.index("</body>")]
-    body = re.sub(r"<script.*?</script>", "", body, flags=re.S)
+    body = re.sub(r"<script(?! type=\"application/json\").*?</script>", "", body, flags=re.S)      # しんだんのデータは残す
     body = re.sub(r'(<div class="sample-bar" role="note">).*?(</div>)', lambda m: m[1] + NOTE + m[2], body, flags=re.S)
 
     # 絵は、ファイルの中に入れる
@@ -46,8 +46,15 @@ def main(src: str, out: str, start: str = "top") -> None:
     css, js = ((ROOT / "static" / n).read_text("utf-8") for n in ("style.css", "guide.js"))
     css += (ROOT / "static/look.css").read_text("utf-8")
     css += (ROOT / "static/tool.css").read_text("utf-8")
-    css += (ROOT / "static/sim.css").read_text("utf-8")
+    css += (ROOT / "static/sim.css").read_text("utf-8") + (ROOT / "static/shindan.css").read_text("utf-8")
     js += "".join("\n" + (ROOT / "static" / f"{n}.js").read_text("utf-8") for n in ("cost", "lessons", "homework", "masu", "sim"))
+    # しんだん:絵は中に入れた物を使い、URL の書きかえは、できない場所では何もしない
+    sd = (ROOT / "static/shindan.js").read_text("utf-8").replace("history.replaceState(", "keepUrl(")
+    sd = re.sub(r'base \+ "static/chara/" \+ (\w+|\([^()]+\)) \+ "\.svg"', r"CHARA[\1]", sd)
+    if "static/chara" in sd:
+        raise SystemExit("しんだんの絵を、中に入れられません")
+    js += "\n" + sd
+    chara = json.dumps({p.stem: "data:image/svg+xml;base64," + base64.b64encode(p.read_bytes()).decode() for p in (ROOT / "static/chara").glob("*.svg")})
     common = (ROOT / "static/tool.js").read_text("utf-8")
     Path(out).write_text(f"""<!DOCTYPE html>
 <html lang="ja">
@@ -63,7 +70,8 @@ def main(src: str, out: str, start: str = "top") -> None:
 <div id="app"></div>
 <script>
 {common}
-var PAGES = {data};
+var PAGES = {data}, CHARA = {chara};
+function keepUrl(a, b, c) {{ try {{ history.replaceState(a, b, c); }} catch (e) {{ /* 見本の中では、URL は変わらなくてよい */ }} }}
 function runGuide() {{
 {js}
 }}
@@ -71,6 +79,8 @@ function show(k) {{ document.getElementById("app").innerHTML = PAGES[k]; window.
 document.addEventListener("click", function (e) {{
   var a = e.target.closest("a"); if (!a) return;
   var h = a.getAttribute("href") || "";
+  if (/^https:\\/\\/a\\.r10\\.to\\//.test(h)) {{ e.preventDefault(); return; }}
+  if (!a.dataset.go && /^\\.\\.\\//.test(h)) a.dataset.go = h.replace(/\\/$/, "").split("/").pop();
   if (a.dataset.go) {{ e.preventDefault(); show(a.dataset.go); }}
   else if (h.charAt(0) === "#") {{ e.preventDefault(); var t = document.getElementById(h.slice(1)); if (t) t.scrollIntoView(); }}
 }});

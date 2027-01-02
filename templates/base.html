@@ -8,17 +8,17 @@
 <meta name="description" content="{{ desc }}">
 {% if guides_only and not preview and path is defined %}
 {# リンクを送ったときに出る題・説明・画像。URL は完全な形でないと読まれない #}
-<link rel="canonical" href="{{ site.url }}{{ path }}">
+<link rel="canonical" href="{{ site.url }}{{ canonical or path }}">
 <meta property="og:type" content="{% if path %}article{% else %}website{% endif %}">
 <meta property="og:site_name" content="{{ site.name }}">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:title" content="{% if path %}{{ og_title or page_title }}{% else %}{{ site.name }}{% endif %}">
 <meta property="og:description" content="{{ desc }}">
 <meta property="og:url" content="{{ site.url }}{{ path }}">
-<meta property="og:image" content="{{ site.url }}static/og.png">
+<meta property="og:image" content="{{ site.url }}static/{{ og_image or "og.png" }}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="わが家のじゅんび。入園・入学・進級の準備">
+<meta property="og:image:alt" content="{{ og_alt or "わが家のじゅんび。入園・入学・進級の準備" }}">
 <meta name="twitter:card" content="summary_large_image">
 {% endif %}
 {% if sample or preview %}<meta name="robots" content="noindex">{% endif %}

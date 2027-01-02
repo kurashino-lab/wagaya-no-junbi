@@ -1,0 +1,74 @@
+# 道具:わが家の準備しんだん(えらぶだけで、買う物のリストと目安の合計が出る)
+# 値段は、ここには書かない。入学は費用シミュレーター(cost.yaml)、入園・進級は各ページの金額シミュレーター(sim_page)の数字を、build がそのまま使う
+# codes:結果のURL(#a=)に入れる1文字。一度公開したら変えない(前に送られたURLの中身が変わるため)。品目を足すときは、使っていない文字を足す
+# 守ること:「平均的な家庭は」「これで足ります」と書かない/合計は目安と書く/クリック・購入・シェアを頼む言葉を書かない
+publish: true
+title: わが家の準備しんだん
+nav_name: 準備しんだん
+door: {text: "えらぶほど、買う物と金額が絞れる", icon: "🔮", color: c-purple}
+description: 入園・入学・進級で買う物のリストと、目安の合計が、えらぶだけで出る無料のしんだんです。とちゅうでも結果が見られて、答えるほど絞れます。登録なしで使えます。
+updated: "2027-01-02"
+budgets:
+  - {name: おさえめ, text: 目安の低いほう, icon: 🪙}
+  - {name: 中くらい, text: 目安のまん中あたり, icon: 💴}
+  - {name: しっかり, text: 目安の高いほう, icon: 💰}
+# 4月からの年れい・学年。guide = もとにする読みもの、groups = 合計に入れる組。grade があれば、その学年で使い始める物も足す
+stages:
+  - {id: a, name: 入園(0〜2歳), short: 入園 0〜2歳, icon: 🍼, guide: nyuen, groups: [どの年齢でも使う物, 0〜2歳で使う物]}
+  - {id: b, name: 入園(3歳ごろから), short: 入園 3歳ごろ, icon: 🐣, guide: nyuen, groups: [どの年齢でも使う物, 3歳ごろから使う物]}
+  - {id: "1", name: 小学1年生, short: 小1, icon: 🎒, guide: nyugaku, groups: [今から準備できる物, 説明会(1〜2月ごろ)のあとに買う物]}
+  - {id: "2", name: 小学2年生, short: 小2, icon: ✏️, guide: shinkyu, grade: 2, groups: [春休みに見直す物(どの学年も)]}
+  - {id: "3", name: 小学3年生, short: 小3, icon: 🖌️, guide: shinkyu, grade: 3, groups: [春休みに見直す物(どの学年も)]}
+  - {id: "4", name: 小学4年生, short: 小4, icon: 📗, guide: shinkyu, grade: 4, groups: [春休みに見直す物(どの学年も)]}
+  - {id: "5", name: 小学5年生, short: 小5, icon: 🧵, guide: shinkyu, grade: 5, groups: [春休みに見直す物(どの学年も)]}
+  - {id: "6", name: 小学6年生, short: 小6, icon: 🏫, guide: shinkyu, grade: 6, groups: [春休みに見直す物(どの学年も)]}
+# 案内を見てから決める物(合計に入れない)
+later_groups: [園の案内を見てから決める物, 先に買わない物]
+# 絞る問いで使う組と品目
+wait_groups: [説明会(1〜2月ごろ)のあとに買う物]      # 「いま用意できる物だけ」で外す組。学年で使い始める物も外す
+told: [ループ付きタオル, 通園かばん, 弁当箱・はし, 水筒]      # 入園:「使わない園も」「園指定のことも」などと、もとのページに書いた物(進級は、使い始める物の全部)
+sew: [手さげ・上ばき・体操服の袋, 絵本袋(手さげ)]      # 「自分で作る」と外す物
+own_budget: ランドセル      # 1つだけ予算を分けられる物
+lesson_codes: {水泳: a, 体操: b, サッカー: c, ダンス: d, 空手・剣道: e, ピアノ: f, 英会話: g, 習字: h, そろばん: i, プログラミング: j}
+codes:
+  ランドセル: a
+  鉛筆削り: b
+  上ばき: c
+  体操服・紅白帽: d
+  筆箱・鉛筆・消しゴムなど: e
+  手さげ・上ばき・体操服の袋: f
+  お名前シール: g
+  水筒: h
+  傘: i
+  レインコート: j
+  ループ付きタオル: k
+  絵本袋(手さげ): l
+  食事用エプロン: m
+  コップ・コップ袋: n
+  通園かばん: o
+  弁当箱・はし: p
+  鉛筆・赤鉛筆・消しゴム: q
+  ノート: r
+  三角定規: s
+  コンパス: t
+  習字セット: u
+  絵の具セット: v
+  リコーダー: w
+  国語辞典: x
+  分度器: y
+  漢字辞典: z
+  裁縫セット: A
+# タイプ:買う物の数(家族の合計)で決まる。min = この数から。slug は、結果を送るときのページの場所
+types:
+  - {slug: zero, min: 0, name: いまは ゼロタイプ, boke: "背中が かるい! おひるねしよ。", tsukkomi: "いや、名前は 書いた? 案内が 来たら、もう一度 見よう。"}
+  - {slug: choi, min: 1, name: ちょいのせタイプ, boke: "これなら ぼくでも のせられる!", tsukkomi: "いや、みかんは おろして! 買う物だけ、リストで 見よう。"}
+  - {slug: shikkari, min: 6, name: しっかりのせタイプ, boke: "よいしょ、けっこう あるね。", tsukkomi: "いや、いっぺんに のせないで! リストを 1つずつ 見よう。"}
+  - {slug: yama, min: 13, name: 山もりタイプ, boke: "前が 見えないよ〜。", tsukkomi: "いや、のせすぎ! 1人分ずつ 分けて 見よう。"}
+# 次に見る所。for = 出す年れい・学年(stages の id)
+next:
+  - {for: [a, b], href: guides/nyuen/, icon: 🐣, color: c-blue, name: 入園準備, text: 印を付けて準備}
+  - {for: ["1"], href: guides/nyugaku/, icon: 🎒, color: c-orange, name: 入学準備, text: いつ買うか}
+  - {for: ["1"], href: cost/, icon: 💰, color: c-red, name: 費用シミュレーター, text: 金額を1つずつ変える}
+  - {for: ["2", "3", "4", "5", "6"], href: guides/shinkyu/, icon: 📚, color: c-green, name: 進級準備, text: 印を付けて見直す}
+  - {for: [a, b, "1", "2", "3", "4", "5", "6"], href: lessons/, icon: 🎹, color: c-blue, name: 習い事の総額, text: "続けるといくら?"}
+  - {for: ["2", "3", "4", "5", "6"], href: masu/, icon: "🔢", color: c-purple, name: ます計算, text: 印刷して練習}
