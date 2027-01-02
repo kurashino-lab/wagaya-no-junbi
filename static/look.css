@@ -101,3 +101,5 @@ main { max-width:600px; padding:12px 14px 24px; }
 .slide input:focus-visible { outline:3px solid var(--accent); outline-offset:-4px; border-radius:22px; }
 .slide p { display:flex; justify-content:space-between; margin:-4px 0 0; font-size:12px; line-height:1.3; color:var(--muted); }
 @media print { .slide { display:none; } }
+@media print { .guide h1.tag { margin-top:8px; } .short #save-note { display:none; } .short > .guide-note { font-size:11px; line-height:1.4; margin:4px 0; } }   /* 紙では、注意書きだけが次の紙に出ないように */
+@media print { [data-guide="nyuen"] .guide-group:not(:has(input)) { display:none; } }   /* 入園の本は、リンクを開くための欄なので紙には出さない */

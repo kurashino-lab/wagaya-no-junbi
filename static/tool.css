@@ -221,3 +221,4 @@
 [data-cost] .more .buy { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 10px; margin:6px 0; font-size:14px; text-align:left; }
 [data-cost] .more .entry-link { display:inline-flex; align-items:center; min-height:42px; margin-left:auto; }
 @media print { .cost-amounts { display:none; } [data-cost] .tool-about ul, [data-cost] .tool-about .guide-note { font-size:11px; line-height:1.4; } [data-cost] .tool-about li { margin:2px 0; } }
+@media print { [data-cost] .tiles { grid-template-columns:repeat(4, minmax(0, 1fr)); } }   /* 全部に印を付けても、A4で1枚に入るように */
